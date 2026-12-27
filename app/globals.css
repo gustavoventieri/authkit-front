@@ -145,6 +145,8 @@
   }
   html {
     @apply font-sans;
+    /* Barra de rolagem em bordô (Firefox e navegadores com scrollbar-color) */
+    scrollbar-color: var(--primary) transparent;
   }
 }
 
@@ -173,4 +175,18 @@
   .theme-anim {
     transition: none !important;
   }
+}
+
+/* Barra de rolagem em bordô no Safari e navegadores sem scrollbar-color */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background: var(--primary) padding-box;
 }

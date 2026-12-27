@@ -1,21 +1,29 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { AuthPatternArcs } from "@/components/layout/auth-pattern-arcs";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { routes } from "@/config/app";
+import { appConfig, routes } from "@/config/app";
 
+/** Texto numa coluna central sólida; o padrão do login aparece nas laterais e fica parado ao rolar. */
 export default function LegalLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-2xl flex-col gap-10 px-4 py-8 sm:px-8">
-      <header className="flex items-center justify-between">
-        <Logo />
-        <ThemeToggle />
-      </header>
-      <main className="flex flex-1 flex-col gap-4">{children}</main>
-      <footer className="text-sm">
-        <Link href={routes.signIn} className="font-medium text-link underline underline-offset-4 hover:decoration-2">
-          Back to sign in
-        </Link>
-      </footer>
+    <div className="relative min-h-dvh">
+      <AuthPatternArcs className="fixed inset-0 hidden size-full opacity-20 md:block dark:opacity-30" />
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-10 bg-background px-4 py-8 sm:px-10 md:border-x">
+        <header className="flex items-center justify-between">
+          <Logo />
+          <ThemeToggle />
+        </header>
+        <main className="flex flex-1 flex-col">{children}</main>
+        <footer className="flex flex-col gap-4 border-t pt-6 text-sm">
+          <Link href={routes.signIn} className="w-fit font-medium text-link underline underline-offset-4 hover:decoration-2">
+            Back to sign in
+          </Link>
+          <p className="text-xs text-muted-foreground">
+            © {appConfig.copyrightYear} {appConfig.copyrightHolder}. All rights reserved.
+          </p>
+        </footer>
+      </div>
     </div>
   );
 }
