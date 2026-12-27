@@ -10,7 +10,7 @@ export function AuthFooter({ className }: { className?: string }) {
       <p>
         {/* No celular os links vão para a linha de baixo */}
         <span className="block sm:inline">
-          © {appConfig.copyrightYear} {appConfig.name}. All rights reserved.
+          © {appConfig.copyrightYear} {appConfig.copyrightHolder}. All rights reserved.
         </span>
         <span aria-hidden="true" className="hidden sm:inline">
           {" "}

@@ -3,6 +3,9 @@ export const appConfig = {
   description: "All your platforms, one place to start.",
   /** Fixo: com cacheComponents, new Date() na renderização estática quebraria o build. */
   copyrightYear: 2026,
+  copyrightHolder: "Gustavo Ventieri",
+  /** Data da última revisão dos termos de uso e da política de privacidade. */
+  legalUpdatedAt: "December 27, 2026",
 } as const;
 
 export const routes = {
