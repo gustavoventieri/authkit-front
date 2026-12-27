@@ -1,6 +1,6 @@
 export const appConfig = {
   name: "AuthKit",
-  description: "Sign in to access your links.",
+  description: "All your platforms, one place to start.",
 } as const;
 
 export const routes = {

@@ -13,7 +13,7 @@ export function Welcome() {
         <CardTitle>
           <h1 className="text-xl font-semibold">Welcome, {user.name}</h1>
         </CardTitle>
-        <CardDescription>You are signed in. Your links will show up here soon.</CardDescription>
+        <CardDescription>You are signed in. Your platforms will show up here soon.</CardDescription>
       </CardHeader>
       <CardContent>
         <dl className="grid gap-3 text-sm sm:grid-cols-[auto_1fr] sm:gap-x-6">
