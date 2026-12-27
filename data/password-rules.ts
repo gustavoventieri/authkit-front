@@ -28,7 +28,6 @@ export const passwordRules: PasswordRule[] = [
   { id: "lowercase", label: "One lowercase letter", test: (password) => /[a-z]/.test(password) },
   { id: "number", label: "One number", test: (password) => /[0-9]/.test(password) },
   { id: "special", label: "One special character", test: (password) => /[^A-Za-z0-9]/u.test(password) },
-  { id: "no-emoji", label: "No emoji", test: (password) => !containsEmoji(password) },
   // O front trava em 32 caracteres (a API aceita até 72); os 72 bytes da API continuam valendo por
   // baixo, porque alguns alfabetos ocupam 3 bytes por caractere
   {
@@ -42,6 +41,7 @@ export function hasLineBreak(password: string): boolean {
   return LINE_BREAKS.test(password);
 }
 
+/** Inclui as travas fora da lista visível: sem emoji e sem quebra de linha. */
 export function meetsPasswordPolicy(password: string): boolean {
-  return !hasLineBreak(password) && passwordRules.every((rule) => rule.test(password));
+  return !containsEmoji(password) && !hasLineBreak(password) && passwordRules.every((rule) => rule.test(password));
 }
