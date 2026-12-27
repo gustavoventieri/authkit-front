@@ -12,7 +12,7 @@ export function PasswordInput(props: Omit<ComponentProps<typeof InputGroupInput>
       <InputGroupInput type={visible ? "text" : "password"} {...props} />
       <InputGroupAddon align="inline-end">
         <InputGroupButton
-          size="icon-xs"
+          size="icon-sm"
           aria-label={visible ? "Hide password" : "Show password"}
           aria-pressed={visible}
           aria-controls={props.id}
