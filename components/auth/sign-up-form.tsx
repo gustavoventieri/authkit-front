@@ -14,6 +14,7 @@ import { routes } from "@/config/app";
 import { useSignUp } from "@/hooks/auth/use-sign-up";
 import { isApiError } from "@/lib/api-error";
 import { getErrorMessage } from "@/lib/api-messages";
+import { MAX_PASSWORD_LENGTH } from "@/data/password-rules";
 import { emailSchema, nameSchema, passwordSchema } from "@/lib/validation";
 
 const schema = z
@@ -98,6 +99,7 @@ export function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => void
           <PasswordInput
             id="password"
             autoComplete="new-password"
+            maxLength={MAX_PASSWORD_LENGTH}
             aria-invalid={!!errors.password}
             aria-describedby={`password-requirements${errors.password ? " password-error" : ""}`}
             {...form.register("password")}
@@ -110,6 +112,7 @@ export function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => void
           <PasswordInput
             id="confirm-password"
             autoComplete="new-password"
+            maxLength={MAX_PASSWORD_LENGTH}
             aria-invalid={!!errors.confirmPassword}
             aria-describedby={errors.confirmPassword ? "confirm-password-error" : undefined}
             {...form.register("confirmPassword")}

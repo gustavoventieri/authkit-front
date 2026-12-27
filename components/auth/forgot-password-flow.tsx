@@ -22,6 +22,7 @@ import { useForgotPassword, useResetPassword } from "@/hooks/auth/use-password-r
 import { useCountdown } from "@/hooks/ui/use-countdown";
 import { isApiError } from "@/lib/api-error";
 import { getErrorMessage } from "@/lib/api-messages";
+import { MAX_PASSWORD_LENGTH } from "@/data/password-rules";
 import { emailSchema, otpSchema, passwordSchema } from "@/lib/validation";
 
 const requestSchema = z.object({ email: emailSchema });
@@ -148,6 +149,7 @@ function ResetStep({ email, onReset }: { email: string; onReset: () => void }) {
             <PasswordInput
               id="new-password"
               autoComplete="new-password"
+            maxLength={MAX_PASSWORD_LENGTH}
               aria-invalid={!!errors.newPassword}
               aria-describedby={`new-password-requirements${errors.newPassword ? " new-password-error" : ""}`}
               {...form.register("newPassword")}
@@ -160,6 +162,7 @@ function ResetStep({ email, onReset }: { email: string; onReset: () => void }) {
             <PasswordInput
               id="confirm-new-password"
               autoComplete="new-password"
+            maxLength={MAX_PASSWORD_LENGTH}
               aria-invalid={!!errors.confirmPassword}
               aria-describedby={errors.confirmPassword ? "confirm-new-password-error" : undefined}
               {...form.register("confirmPassword")}

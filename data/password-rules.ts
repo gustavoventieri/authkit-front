@@ -8,6 +8,9 @@ export type PasswordRule = {
 
 const encoder = new TextEncoder();
 
+/** Limite do front para senhas novas, menor que o da API (72 bytes). */
+export const MAX_PASSWORD_LENGTH = 32;
+
 /** Caracteres Unicode, não unidades UTF-16: um emoji conta como 1, como o "." do regex Java da API. */
 const characterCount = (password: string) => [...password].length;
 
@@ -26,11 +29,12 @@ export const passwordRules: PasswordRule[] = [
   { id: "number", label: "One number", test: (password) => /[0-9]/.test(password) },
   { id: "special", label: "One special character", test: (password) => /[^A-Za-z0-9]/u.test(password) },
   { id: "no-emoji", label: "No emoji", test: (password) => !containsEmoji(password) },
-  // 72 bytes já garante no máximo 72 caracteres: acento e emoji ocupam mais de 1 byte
+  // O front trava em 32 caracteres (a API aceita até 72); os 72 bytes da API continuam valendo por
+  // baixo, porque alguns alfabetos ocupam 3 bytes por caractere
   {
     id: "max-length",
-    label: "At most 72 characters",
-    test: (password) => encoder.encode(password).length <= 72,
+    label: `At most ${MAX_PASSWORD_LENGTH} characters`,
+    test: (password) => characterCount(password) <= MAX_PASSWORD_LENGTH && encoder.encode(password).length <= 72,
   },
 ];
 
