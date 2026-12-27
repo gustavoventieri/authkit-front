@@ -29,7 +29,7 @@ export const passwordRules: PasswordRule[] = [
   // 72 bytes já garante no máximo 72 caracteres: acento e emoji ocupam mais de 1 byte
   {
     id: "max-length",
-    label: "Up to 72 characters (accents and emoji count as more)",
+    label: "At most 72 characters",
     test: (password) => encoder.encode(password).length <= 72,
   },
 ];
