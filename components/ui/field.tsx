@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo } from "react"
+import { CircleAlert } from "lucide-react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
@@ -52,7 +53,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 const fieldVariants = cva(
-  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive",
+  "group/field flex w-full gap-2 data-[invalid=true]:text-destructive dark:data-[invalid=true]:text-foreground",
   {
     variants: {
       orientation: {
@@ -216,10 +217,11 @@ function FieldError({
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-sm font-normal text-destructive", className)}
+      className={cn("flex items-start gap-1.5 text-sm font-normal text-destructive dark:text-foreground", className)}
       {...props}
     >
-      {content}
+      <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-destructive" />
+      <div>{content}</div>
     </div>
   )
 }
