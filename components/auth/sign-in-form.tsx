@@ -13,17 +13,12 @@ import { routes } from "@/config/app";
 import { useSignIn } from "@/hooks/auth/use-sign-in";
 import { isApiError } from "@/lib/api-error";
 import { getErrorMessage } from "@/lib/api-messages";
-import { emailSchema } from "@/lib/validation";
+import { emailSchema, signInPasswordSchema } from "@/lib/validation";
 import type { MfaChallenge } from "@/types";
 
 const schema = z.object({
   email: emailSchema,
-  // Mesmos limites do SignInRequestValidator da API
-  password: z
-    .string()
-    .min(1, "Enter your password.")
-    .min(8, "Password must have at least 8 characters.")
-    .max(255, "Password must have at most 255 characters."),
+  password: signInPasswordSchema,
 });
 
 type SignInValues = z.infer<typeof schema>;
