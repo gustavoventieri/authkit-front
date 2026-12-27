@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { AuthBrandPanel } from "@/components/layout/auth-brand-panel";
+import { AuthFooter } from "@/components/layout/auth-footer";
 import { AuthPatternArcs } from "@/components/layout/auth-pattern-arcs";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
@@ -9,7 +10,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
  */
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
-    <div className="relative grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-[1fr_auto_1fr]">
+    <div className="relative grid min-h-dvh grid-rows-[auto_1fr_auto] lg:grid-cols-2 lg:grid-rows-[1fr_auto_1fr]">
       <div aria-hidden="true" className="hidden border-r bg-card lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:block" />
       <AuthPatternArcs className="hidden size-full opacity-20 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:block dark:opacity-30" />
 
@@ -25,6 +26,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <main className="relative flex justify-center px-4 pt-8 pb-10 sm:items-center sm:px-8 lg:col-start-2 lg:row-start-2 lg:py-0">
         <div className="w-full max-w-md">{children}</div>
       </main>
+
+      <AuthFooter className="relative px-4 pb-6 text-center sm:px-8 lg:col-start-1 lg:row-start-3 lg:self-end lg:px-10 lg:pb-8 lg:text-left xl:px-14" />
     </div>
   );
 }

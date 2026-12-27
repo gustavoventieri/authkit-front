@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { guestRoutes, routes, SESSION_COOKIE } from "@/config/app";
+import { guestRoutes, publicRoutes, routes, SESSION_COOKIE } from "@/config/app";
 import { REDIRECT_PARAM } from "@/lib/redirect";
 
 /**
@@ -8,6 +8,8 @@ import { REDIRECT_PARAM } from "@/lib/redirect";
  */
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (publicRoutes.includes(pathname)) return NextResponse.next();
+
   const hasSession = request.cookies.has(SESSION_COOKIE);
   const isGuestRoute = guestRoutes.includes(pathname);
 
