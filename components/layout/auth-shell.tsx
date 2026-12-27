@@ -5,7 +5,7 @@ import { AuthPatternArcs } from "@/components/layout/auth-pattern-arcs";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 /**
- * No desktop, painel e card ficam na mesma linha central da grade (1fr auto 1fr) e ficam alinhados.
+ * No desktop, painel e card ficam centralizados na mesma linha da grade (1fr auto 1fr); o card tem a altura do próprio conteúdo.
  */
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
@@ -23,7 +23,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       <AuthBrandPanel className="relative hidden flex-col self-center px-10 lg:col-start-1 lg:row-start-2 lg:flex xl:px-14" />
 
       <main className="relative flex justify-center px-4 pt-8 pb-10 sm:items-center sm:px-8 lg:col-start-2 lg:row-start-2 lg:py-0">
-        <div className="w-full max-w-md lg:h-full">{children}</div>
+        <div className="w-full max-w-md">{children}</div>
       </main>
     </div>
   );
