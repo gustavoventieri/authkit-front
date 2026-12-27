@@ -49,7 +49,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       type="button"
       variant="ghost"
       size="icon"
-      className={cn("relative overflow-hidden", className)}
+      className={cn("relative overflow-hidden text-link hover:text-link", className)}
       onClick={toggle}
       title={isClient ? (isDark ? "Light theme" : "Dark theme") : "Toggle theme"}
       aria-label={isClient ? (isDark ? "Switch to light theme" : "Switch to dark theme") : "Toggle theme"}
