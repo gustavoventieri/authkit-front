@@ -131,46 +131,20 @@
     @apply font-sans;
   }
 }
-/* Troca de tema: o tema novo desce como uma cortina e o ícone gira de um para o outro */
+
+/* Troca de tema: o tema novo se espalha em círculo a partir do botão (clip-path animado no
+   ThemeToggle) e o sol/a lua giram. Sem animação própria nos snapshots da View Transition. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
 }
 
-::view-transition-new(root) {
-  animation: theme-curtain 700ms cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-::view-transition-old(theme-toggle-icon) {
-  animation: theme-icon-out 350ms ease-in both;
-}
-
-::view-transition-new(theme-toggle-icon) {
-  animation: theme-icon-in 450ms 150ms ease-out both;
-}
-
-@keyframes theme-curtain {
-  from {
-    clip-path: inset(0 0 100% 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-@keyframes theme-icon-out {
-  to {
-    opacity: 0;
-    transform: rotate(90deg) scale(0.4);
-  }
-}
-
-@keyframes theme-icon-in {
-  from {
-    opacity: 0;
-    transform: rotate(-90deg) scale(0.4);
-  }
+/* Vence o "transition: none !important" que o next-themes injeta durante a troca */
+.theme-anim {
+  transition:
+    transform 500ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 400ms ease !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -178,5 +152,9 @@
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+
+  .theme-anim {
+    transition: none !important;
   }
 }
