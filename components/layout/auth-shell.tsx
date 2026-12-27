@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { AuthBrandPanel } from "@/components/layout/auth-brand-panel";
+import { AuthPattern } from "@/components/layout/auth-pattern";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 /**
@@ -10,6 +11,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="relative grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-[1fr_auto_1fr]">
       <div aria-hidden="true" className="hidden border-r bg-card lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:block" />
+      <AuthPattern className="hidden size-full opacity-20 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:block dark:opacity-30" />
 
       <header className="flex items-center justify-between px-4 pt-6 sm:px-8 lg:col-start-1 lg:row-start-1 lg:items-start lg:self-start lg:px-10 lg:pt-10 xl:px-14">
         <Logo className="relative" />
@@ -19,7 +21,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
       <AuthBrandPanel className="relative hidden flex-col self-center px-10 lg:col-start-1 lg:row-start-2 lg:flex xl:px-14" />
 
-      <main className="flex justify-center px-4 pt-8 pb-10 sm:items-center sm:px-8 lg:col-start-2 lg:row-start-2 lg:py-0">
+      <main className="relative flex justify-center px-4 pt-8 pb-10 sm:items-center sm:px-8 lg:col-start-2 lg:row-start-2 lg:py-0">
         <div className="w-full max-w-md lg:h-full">{children}</div>
       </main>
     </div>
