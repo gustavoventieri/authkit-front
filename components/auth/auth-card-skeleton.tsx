@@ -3,7 +3,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 export function AuthCardSkeleton() {
   return (
-    <Card className="w-full">
+    <Card className="w-full lg:h-full">
       <CardContent>
         <output className="flex justify-center py-12" aria-live="polite">
           <Spinner className="size-6 text-primary" />

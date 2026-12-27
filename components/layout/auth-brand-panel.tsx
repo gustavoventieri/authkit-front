@@ -1,6 +1,4 @@
 import { KeyRound, LayoutGrid, MonitorSmartphone } from "lucide-react";
-import { Logo } from "@/components/brand/logo";
-import { appConfig } from "@/config/app";
 
 const highlights = [
   { icon: KeyRound, title: "Two-factor on every account", text: "An authenticator code protects each sign in." },
@@ -8,15 +6,11 @@ const highlights = [
   { icon: LayoutGrid, title: "Only what you can access", text: "Your links follow your role and permissions." },
 ];
 
-export function AuthBrandPanel() {
+export function AuthBrandPanel({ className }: { className?: string }) {
   return (
-    <aside className="relative hidden flex-col justify-between overflow-hidden border-r bg-card p-10 lg:flex xl:p-14">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-32 -left-32 size-96 rounded-full bg-primary/10 blur-3xl"
-      />
-      <Logo className="relative" />
-      <div className="relative flex max-w-md flex-col gap-8">
+    <aside className={className}>
+      {/* Estica até a altura do card (topo e base alinhados), com limite para cards muito altos */}
+      <div className="my-auto flex h-full max-h-[30rem] max-w-md flex-col justify-between gap-8">
         <div className="flex flex-col gap-3">
           <p className="text-sm font-medium text-primary">Secure access</p>
           <h2 className="text-3xl leading-tight font-semibold tracking-tight text-balance xl:text-4xl">
@@ -40,7 +34,6 @@ export function AuthBrandPanel() {
           ))}
         </ul>
       </div>
-      <p className="relative text-sm text-muted-foreground">{appConfig.name}</p>
     </aside>
   );
 }

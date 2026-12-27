@@ -20,7 +20,7 @@ export function AuthCard({ title, description, footer, focusTitle = false, child
   }, [focusTitle]);
 
   return (
-    <Card className="w-full">
+    <Card className="w-full sm:[--card-spacing:--spacing(6)] lg:h-full">
       <CardHeader>
         <CardTitle>
           <h1 ref={titleRef} tabIndex={-1} className="text-xl font-semibold outline-none">
@@ -29,7 +29,7 @@ export function AuthCard({ title, description, footer, focusTitle = false, child
         </CardTitle>
         {description && <CardDescription>{description}</CardDescription>}
       </CardHeader>
-      <CardContent>{children}</CardContent>
+      <CardContent className="flex flex-1 flex-col justify-center">{children}</CardContent>
       {footer && <CardFooter className="justify-center text-sm text-muted-foreground">{footer}</CardFooter>}
     </Card>
   );
