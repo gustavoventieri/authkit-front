@@ -45,3 +45,18 @@ export function hasLineBreak(password: string): boolean {
 export function meetsPasswordPolicy(password: string): boolean {
   return !containsEmoji(password) && !hasLineBreak(password) && passwordRules.every((rule) => rule.test(password));
 }
+
+export type PasswordStrength = 0 | 1 | 2 | 3 | 4;
+
+/**
+ * Só indicativo, para a barra de força: 0 vazio, 1 fraca (fora da política), 2 a 4 conforme o tamanho.
+ * Muitos caracteres repetidos baixam um nível.
+ */
+export function passwordStrength(password: string): PasswordStrength {
+  if (!password) return 0;
+  if (!meetsPasswordPolicy(password)) return 1;
+  const length = characterCount(password);
+  let level = length >= 16 ? 4 : length >= 12 ? 3 : 2;
+  if (new Set(password).size < length / 2) level -= 1;
+  return Math.max(level, 2) as PasswordStrength;
+}

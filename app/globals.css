@@ -27,6 +27,7 @@
   --color-link: var(--link);
   --color-brand-panel: var(--brand-panel);
   --color-success: var(--success);
+  --color-warning: var(--warning);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -76,6 +77,8 @@
   --link: #8F1D2C;
   /* Requisito cumprido */
   --success: #15803D;
+  /* Senha de força média */
+  --warning: #B45309;
   --destructive: #C81E1E;
   --radius: 0.625rem;
   --chart-1: #8F1D2C;
@@ -114,6 +117,7 @@
   --ring: #F23F3F;
   --link: #F23F3F;
   --success: #4ADE80;
+  --warning: #FBBF24;
   /* Só para bordas e ícones (3,2:1); a mensagem de erro usa o texto creme */
   --destructive: #CE2424;
   --chart-1: #A32035;

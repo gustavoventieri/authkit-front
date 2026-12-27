@@ -1,10 +1,48 @@
 import { Check, Circle } from "lucide-react";
-import { passwordRules } from "@/data/password-rules";
+import { passwordRules, passwordStrength } from "@/data/password-rules";
 import { cn } from "@/lib/utils";
+
+const STRENGTH = [
+  null,
+  { label: "Weak", color: "bg-destructive" },
+  { label: "Fair", color: "bg-warning" },
+  { label: "Good", color: "bg-success" },
+  { label: "Strong", color: "bg-success" },
+] as const;
+
+function StrengthMeter({ password }: { password: string }) {
+  const level = passwordStrength(password);
+  const current = STRENGTH[level];
+
+  return (
+    <div className="flex items-center gap-3" aria-live="polite">
+      <div className="grid flex-1 grid-cols-4 gap-1.5" aria-hidden="true">
+        {[1, 2, 3, 4].map((segment) => (
+          <span
+            key={segment}
+            className={cn("h-1.5 rounded-full transition-colors", current && segment <= level ? current.color : "bg-muted")}
+          />
+        ))}
+      </div>
+      <span className="w-28 text-right text-sm">
+        {current ? (
+          <>
+            <span className="text-muted-foreground">Strength: </span>
+            <span className="font-medium text-foreground">{current.label}</span>
+          </>
+        ) : (
+          <span className="sr-only">Password strength not rated yet</span>
+        )}
+      </span>
+    </div>
+  );
+}
 
 export function PasswordRequirements({ id, password }: { id: string; password: string }) {
   return (
-    <ul id={id} className="grid gap-y-1 text-sm sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-[repeat(3,auto)] sm:gap-x-4" aria-label="Password requirements">
+    <>
+      <StrengthMeter password={password} />
+      <ul id={id} className="grid gap-y-1 text-sm sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-[repeat(3,auto)] sm:gap-x-4" aria-label="Password requirements">
       {passwordRules.map((rule) => {
         // Campo vazio: tudo neutro (senão o limite de tamanho já nasceria cumprido)
         const met = password.length > 0 && rule.test(password);
@@ -19,5 +57,6 @@ export function PasswordRequirements({ id, password }: { id: string; password: s
         );
       })}
     </ul>
+    </>
   );
 }
