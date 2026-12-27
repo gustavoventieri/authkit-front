@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passwordRules } from "@/data/password-rules";
 
 // Mesmas regras da API (SignUp/SignIn/ResetPassword RequestValidator)
 export const nameSchema = z
@@ -14,10 +15,12 @@ export const emailSchema = z
   .max(255, "Email must have at most 255 characters.")
   .pipe(z.email("Enter a valid email address."));
 
+/** Senha nova (cadastro e redefinição): precisa cumprir todos os requisitos exibidos no formulário. */
 export const passwordSchema = z
   .string()
-  .min(8, "Password must have at least 8 characters.")
-  .max(255, "Password must have at most 255 characters.");
+  .refine((password) => passwordRules.every((rule) => rule.test(password)), {
+    message: "Password doesn't meet all the requirements.",
+  });
 
 export const otpSchema = z.string().regex(/^\d{6}$/, "Enter the 6-digit code.");
 
