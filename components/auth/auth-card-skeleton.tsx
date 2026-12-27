@@ -6,7 +6,7 @@ export function AuthCardSkeleton() {
     <Card className="w-full lg:h-full">
       <CardContent>
         <output className="flex justify-center py-12" aria-live="polite">
-          <Spinner className="size-6 text-primary" />
+          <Spinner className="size-6 text-link" />
           <span className="sr-only">Loading…</span>
         </output>
       </CardContent>

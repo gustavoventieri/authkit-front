@@ -69,7 +69,7 @@ export function MfaSetupStep({ challenge, onCompleted }: MfaSetupStepProps) {
           <FormAlert message={getErrorMessage(setup.error)} />
         ) : (
           <output className="flex justify-center py-8" aria-live="polite">
-            <Spinner className="size-6 text-primary" />
+            <Spinner className="size-6 text-link" />
             <span className="sr-only">Preparing your authenticator setup…</span>
           </output>
         )}

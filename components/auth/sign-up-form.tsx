@@ -86,7 +86,7 @@ export function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => void
             {errors.email?.message === "An account with this email already exists." && (
               <>
                 {errors.email.message}{" "}
-                <Link href={routes.signIn} className="font-medium text-primary underline underline-offset-4">
+                <Link href={routes.signIn} className="font-medium text-link underline underline-offset-4 hover:decoration-2">
                   Sign in
                 </Link>
               </>

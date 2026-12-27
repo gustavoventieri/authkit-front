@@ -12,7 +12,7 @@ export function AuthBrandPanel({ className }: { className?: string }) {
       {/* Estica até a altura do card (topo e base alinhados), com limite para cards muito altos */}
       <div className="my-auto flex h-full max-h-[30rem] max-w-md flex-col justify-between gap-8">
         <div className="flex flex-col gap-3">
-          <p className="text-sm font-medium text-primary">Secure access</p>
+          <p className="text-sm font-medium text-link">Secure access</p>
           <h2 className="text-3xl leading-tight font-semibold tracking-tight text-balance xl:text-4xl">
             Every link you need, behind one secure sign in.
           </h2>

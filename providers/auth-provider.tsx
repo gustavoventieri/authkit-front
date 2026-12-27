@@ -35,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   if (!user) {
     return (
       <output className="flex min-h-dvh items-center justify-center" aria-live="polite">
-        <Spinner className="size-6 text-primary" />
+        <Spinner className="size-6 text-link" />
         <span className="sr-only">Loading your account…</span>
       </output>
     );

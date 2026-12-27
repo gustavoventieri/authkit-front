@@ -78,7 +78,7 @@ export function SignInForm({ onChallenge, onEmailNotVerified }: SignInFormProps)
         <Field data-invalid={!!errors.password}>
           <div className="flex items-center justify-between gap-2">
             <FieldLabel htmlFor="password">Password</FieldLabel>
-            <Link href={routes.forgotPassword} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            <Link href={routes.forgotPassword} className="text-sm font-medium text-link underline underline-offset-4 hover:decoration-2">
               Forgot password?
             </Link>
           </div>

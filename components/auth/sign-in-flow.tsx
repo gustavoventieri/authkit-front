@@ -53,7 +53,7 @@ export function SignInFlow() {
           footer={
             <p>
               New here?{" "}
-              <Link href={routes.signUp} className="font-medium text-primary underline-offset-4 hover:underline">
+              <Link href={routes.signUp} className="font-medium text-link underline underline-offset-4 hover:decoration-2">
                 Create an account
               </Link>
             </p>

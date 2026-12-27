@@ -40,7 +40,7 @@ const resetSchema = z
 type Step = { name: "request" } | { name: "reset"; email: string } | { name: "done" };
 
 const backToSignIn = (
-  <Link href={routes.signIn} className="font-medium text-primary underline-offset-4 hover:underline">
+  <Link href={routes.signIn} className="font-medium text-link underline underline-offset-4 hover:decoration-2">
     Back to sign in
   </Link>
 );
@@ -186,7 +186,7 @@ function DoneStep() {
       description="For your security, every session was signed out. Sign in again with your new password."
     >
       <div className="flex flex-col items-center gap-4">
-        <CircleCheck className="size-10 text-primary" aria-hidden="true" />
+        <CircleCheck className="size-10 text-link" aria-hidden="true" />
         <Link href={routes.signIn} className={buttonVariants({ className: "w-full" })}>
           Sign in
         </Link>
