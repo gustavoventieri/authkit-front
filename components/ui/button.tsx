@@ -16,7 +16,7 @@ const buttonVariants = cva(
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         // Sempre contorno: ação destrutiva nunca usa preenchimento, para não parecer o botão principal (bordô)
         destructive:
-          "border-destructive bg-transparent text-destructive hover:bg-destructive/10 focus-visible:border-destructive focus-visible:ring-destructive/30 dark:hover:bg-destructive/15 dark:focus-visible:ring-destructive/40",
+          "border-destructive bg-transparent text-foreground hover:bg-destructive/10 [&_svg]:text-destructive focus-visible:border-destructive focus-visible:ring-destructive/30 dark:hover:bg-destructive/15 dark:focus-visible:ring-destructive/40",
         link: "text-link underline underline-offset-4 hover:decoration-2",
       },
       size: {
