@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { passwordRules } from "@/data/password-rules";
+import { hasLineBreak, meetsPasswordPolicy } from "@/data/password-rules";
 
 // Mesmas regras da API (SignUp/SignIn/ResetPassword RequestValidator)
 export const nameSchema = z
@@ -18,9 +18,8 @@ export const emailSchema = z
 /** Senha nova (cadastro e redefinição): precisa cumprir todos os requisitos exibidos no formulário. */
 export const passwordSchema = z
   .string()
-  .refine((password) => passwordRules.every((rule) => rule.test(password)), {
-    message: "Password doesn't meet all the requirements.",
-  });
+  .refine((password) => !hasLineBreak(password), { message: "Password can't contain line breaks." })
+  .refine((password) => meetsPasswordPolicy(password), { message: "Password doesn't meet all the requirements." });
 
 export const otpSchema = z.string().regex(/^\d{6}$/, "Enter the 6-digit code.");
 

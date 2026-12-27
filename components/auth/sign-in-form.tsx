@@ -18,7 +18,12 @@ import type { MfaChallenge } from "@/types";
 
 const schema = z.object({
   email: emailSchema,
-  password: z.string().min(1, "Enter your password.").max(255, "Password must have at most 255 characters."),
+  // Mesmos limites do SignInRequestValidator da API
+  password: z
+    .string()
+    .min(1, "Enter your password.")
+    .min(8, "Password must have at least 8 characters.")
+    .max(255, "Password must have at most 255 characters."),
 });
 
 type SignInValues = z.infer<typeof schema>;
