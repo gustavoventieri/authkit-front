@@ -6,7 +6,7 @@ import { roles, routes, type Role } from "@/config/app";
 import { useAuth } from "@/hooks/auth/use-auth";
 import { isApiError } from "@/lib/api-error";
 import type { CurrentUser } from "@/types";
-import { Spinner } from "@/components/ui/spinner";
+import { AppSkeleton } from "@/components/layout/app-skeleton";
 
 type AuthContextValue = {
   user: CurrentUser;
@@ -33,12 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   if (!user) {
-    return (
-      <output className="flex min-h-dvh items-center justify-center" aria-live="polite">
-        <Spinner className="size-6 text-link" />
-        <span className="sr-only">Loading your account…</span>
-      </output>
-    );
+    return <AppSkeleton />;
   }
 
   const value: AuthContextValue = {
