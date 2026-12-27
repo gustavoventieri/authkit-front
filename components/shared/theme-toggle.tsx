@@ -47,7 +47,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   return (
     <Button
       type="button"
-      variant="outline"
+      variant="ghost"
       size="icon"
       className={cn("relative overflow-hidden", className)}
       onClick={toggle}
