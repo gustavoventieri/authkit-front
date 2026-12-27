@@ -22,7 +22,7 @@ export function AuthBrandPanel({ className }: { className?: string }) {
         <ul className="flex flex-col gap-5">
           {highlights.map(({ icon: Icon, title, text }) => (
             <li key={title} className="flex gap-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent text-link">
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <div className="flex flex-col gap-0.5">
