@@ -104,25 +104,25 @@
   --accent-foreground: #F7EFE2;
   --border: #3A2E27;
   --input: #3A2E27;
-  --primary: #8F1D2C;
+  --primary: #A32035;
   --primary-foreground: #F7EFE2;
-  --ring: #F7EFE2;
-  --link: #F7EFE2;
+  --ring: #F23F3F;
+  --link: #F23F3F;
   /* Só para bordas e ícones (3,2:1); a mensagem de erro usa o texto creme */
   --destructive: #CE2424;
-  --chart-1: #8F1D2C;
+  --chart-1: #A32035;
   --chart-2: #D86A76;
   --chart-3: #A84B56;
   --chart-4: #B8A898;
   --chart-5: #3A2E27;
   --sidebar: #221A16;
   --sidebar-foreground: #F7EFE2;
-  --sidebar-primary: #8F1D2C;
+  --sidebar-primary: #A32035;
   --sidebar-primary-foreground: #F7EFE2;
   --sidebar-accent: #3A2E27;
   --sidebar-accent-foreground: #F7EFE2;
   --sidebar-border: #3A2E27;
-  --sidebar-ring: #F7EFE2;
+  --sidebar-ring: #F23F3F;
 }
 
 @layer base {
