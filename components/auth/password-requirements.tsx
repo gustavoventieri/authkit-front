@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 export function PasswordRequirements({ id, password }: { id: string; password: string }) {
   return (
-    <ul id={id} className="flex flex-col gap-1 text-sm" aria-label="Password requirements">
+    <ul id={id} className="grid gap-y-1 text-sm sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-3 sm:gap-x-4" aria-label="Password requirements">
       {passwordRules.map((rule) => {
         const met = rule.test(password);
         return (
