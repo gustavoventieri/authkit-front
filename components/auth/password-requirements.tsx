@@ -8,8 +8,8 @@ export function PasswordRequirements({ id, password }: { id: string; password: s
       {passwordRules.map((rule) => {
         const met = rule.test(password);
         return (
-          <li key={rule.id} className={cn("flex items-center gap-2", met ? "text-foreground" : "text-muted-foreground")}>
-            {met ? <Check className="size-4 text-link" aria-hidden="true" /> : <Circle className="size-4" aria-hidden="true" />}
+          <li key={rule.id} className={cn("flex items-center gap-2", met ? "text-success" : "text-muted-foreground")}>
+            {met ? <Check className="size-4" aria-hidden="true" /> : <Circle className="size-4" aria-hidden="true" />}
             <span>
               {rule.label}
               <span className="sr-only">{met ? " (met)" : " (not met)"}</span>
