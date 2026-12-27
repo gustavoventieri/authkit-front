@@ -24,6 +24,7 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
+  --color-link: var(--link);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -69,6 +70,8 @@
   --primary: #8F1D2C;
   --primary-foreground: #FFFDF8;
   --ring: #8F1D2C;
+  /* Links e destaques em texto (no escuro o bordô não tem contraste como texto) */
+  --link: #8F1D2C;
   --destructive: #C81E1E;
   --radius: 0.625rem;
   --chart-1: #8F1D2C;
@@ -101,23 +104,25 @@
   --accent-foreground: #F7EFE2;
   --border: #3A2E27;
   --input: #3A2E27;
-  --primary: #F08A94;
-  --primary-foreground: #15100D;
-  --ring: #F08A94;
-  --destructive: #F87171;
-  --chart-1: #F08A94;
+  --primary: #8F1D2C;
+  --primary-foreground: #F7EFE2;
+  --ring: #F7EFE2;
+  --link: #F7EFE2;
+  /* Só para bordas e ícones (3,2:1); a mensagem de erro usa o texto creme */
+  --destructive: #CE2424;
+  --chart-1: #8F1D2C;
   --chart-2: #D86A76;
   --chart-3: #A84B56;
   --chart-4: #B8A898;
   --chart-5: #3A2E27;
   --sidebar: #221A16;
   --sidebar-foreground: #F7EFE2;
-  --sidebar-primary: #F08A94;
-  --sidebar-primary-foreground: #15100D;
+  --sidebar-primary: #8F1D2C;
+  --sidebar-primary-foreground: #F7EFE2;
   --sidebar-accent: #3A2E27;
   --sidebar-accent-foreground: #F7EFE2;
   --sidebar-border: #3A2E27;
-  --sidebar-ring: #F08A94;
+  --sidebar-ring: #F7EFE2;
 }
 
 @layer base {
