@@ -17,7 +17,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
         <Logo className="relative" />
         <ThemeToggle className="lg:hidden" />
       </header>
-      <ThemeToggle className="absolute top-6 right-6 hidden lg:inline-flex" />
+      {/* Sobre o padrão do fundo: card translúcido com desfoque para o botão não sumir */}
+      <ThemeToggle className="absolute top-6 right-6 hidden border-border bg-card/70 shadow-sm backdrop-blur-md hover:bg-card lg:inline-flex dark:hover:bg-card" />
 
       <AuthBrandPanel className="relative hidden flex-col self-center px-10 lg:col-start-1 lg:row-start-2 lg:flex xl:px-14" />
 
