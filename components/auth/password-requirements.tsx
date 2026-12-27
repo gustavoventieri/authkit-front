@@ -15,8 +15,8 @@ function StrengthMeter({ password }: { password: string }) {
   const current = STRENGTH[level];
 
   return (
-    <div className="flex items-center gap-3" aria-live="polite">
-      <div className="grid flex-1 grid-cols-4 gap-1.5" aria-hidden="true">
+    <div className="flex flex-col gap-1.5" aria-live="polite">
+      <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
         {[1, 2, 3, 4].map((segment) => (
           <span
             key={segment}
@@ -24,7 +24,8 @@ function StrengthMeter({ password }: { password: string }) {
           />
         ))}
       </div>
-      <span className="w-28 text-right text-sm">
+      {/* Linha sempre reservada: o texto aparece sem empurrar os requisitos */}
+      <p className="h-5 text-sm">
         {current ? (
           <>
             <span className="text-muted-foreground">Strength: </span>
@@ -33,7 +34,7 @@ function StrengthMeter({ password }: { password: string }) {
         ) : (
           <span className="sr-only">Password strength not rated yet</span>
         )}
-      </span>
+      </p>
     </div>
   );
 }
