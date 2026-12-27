@@ -1,5 +1,5 @@
 export const appConfig = {
-  name: "AuthKit",
+  name: "Olimpo",
   description: "All your platforms, one place to start.",
   /** Fixo: com cacheComponents, new Date() na renderização estática quebraria o build. */
   copyrightYear: 2026,
