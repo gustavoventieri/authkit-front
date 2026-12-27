@@ -145,9 +145,6 @@
   }
   html {
     @apply font-sans;
-    /* Barra de rolagem em bordô (Firefox e navegadores com scrollbar-color) */
-    scrollbar-color: var(--primary) transparent;
-    scrollbar-width: thin;
   }
 }
 
@@ -178,10 +175,13 @@
   }
 }
 
-/* Barra de rolagem em bordô no Safari e navegadores sem scrollbar-color */
+/*
+ * Barra de rolagem em bordô. Chrome e Safari usam ::-webkit-scrollbar (permite escolher a largura);
+ * o Chrome ignoraria essas regras se scrollbar-color estivesse definido, por isso ele fica só no Firefox.
+ */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -190,4 +190,12 @@
   border: 2px solid transparent;
   border-radius: 9999px;
   background: var(--primary) padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklch, var(--primary), var(--foreground) 20%) padding-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--primary) transparent;
+  }
 }
