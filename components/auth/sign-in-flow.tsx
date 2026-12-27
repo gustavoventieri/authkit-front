@@ -48,8 +48,8 @@ export function SignInFlow() {
     default:
       return (
         <AuthCard
-          title="Sign in"
-          description="Welcome back. Enter your details to continue."
+          title="Welcome back"
+          description="Sign in to continue to your links."
           footer={
             <p>
               New here?{" "}
