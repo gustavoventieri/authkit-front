@@ -4,10 +4,14 @@ import { AuthPatternArcs } from "@/components/layout/auth-pattern-arcs";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { appConfig, routes } from "@/config/app";
 
-/** Texto numa coluna central sólida; o padrão do login aparece nas laterais e fica parado ao rolar. */
+/**
+ * Texto numa coluna central sólida; o padrão do login aparece nas laterais e fica parado ao rolar.
+ * A rolagem fica num contêiner transparente (não na página): assim a barra passa por cima do padrão,
+ * sem a faixa lisa que o navegador reserva para a barra da página.
+ */
 export default function LegalLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="relative min-h-dvh">
+    <div className="relative h-dvh overflow-y-auto [scrollbar-width:thin]">
       <AuthPatternArcs className="fixed inset-0 hidden size-full opacity-20 md:block dark:opacity-30" />
       <div className="relative mx-auto flex min-h-dvh w-full max-w-3xl flex-col gap-10 bg-background px-4 py-8 sm:px-10 md:border-x">
         <header className="flex items-center justify-between">

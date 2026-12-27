@@ -147,6 +147,7 @@
     @apply font-sans;
     /* Barra de rolagem em bordô (Firefox e navegadores com scrollbar-color) */
     scrollbar-color: var(--primary) transparent;
+    scrollbar-width: thin;
   }
 }
 
