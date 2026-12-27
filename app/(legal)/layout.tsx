@@ -16,9 +16,13 @@ export default function LegalLayout({ children }: LayoutProps<"/">) {
       <AuthPatternArcs className="pointer-events-none fixed inset-0 hidden size-full opacity-20 md:block dark:opacity-30" />
       <div className="relative flex size-full max-w-3xl flex-col overflow-hidden bg-background md:rounded-2xl md:border md:bg-card md:shadow-lg">
         <header className="flex items-center justify-between border-b px-4 py-3 sm:px-8">
-          <Link href={routes.signIn} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-link hover:text-link" })}>
+          <Link
+            href={routes.signIn}
+            aria-label="Back to sign in"
+            title="Back to sign in"
+            className={buttonVariants({ variant: "ghost", size: "icon", className: "text-link hover:text-link" })}
+          >
             <ArrowLeft aria-hidden="true" />
-            Back to sign in
           </Link>
           <ThemeToggle />
         </header>
