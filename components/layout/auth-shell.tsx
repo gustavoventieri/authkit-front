@@ -21,6 +21,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
 
 /**
  * Padrão: painel com textos à esquerda e card à direita, centralizados na mesma linha da grade (1fr auto 1fr).
+ * No celular/tablet o painel some, o padrão fica atrás de tudo e o card centralizado nos dois eixos.
  * Focado (etapas de MFA): padrão na tela inteira, só o logo e o card no centro.
  * Os elementos são sempre os mesmos e só as classes mudam: trocar a árvore remontaria o formulário e
  * perderia a etapa em que o usuário está.
@@ -42,18 +43,19 @@ function AuthFrame({ children }: { children: ReactNode }) {
       <AuthPatternArcs
         className={cn(
           "pointer-events-none size-full opacity-20 dark:opacity-30",
-          focused ? "absolute inset-0" : "hidden lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:block",
+          // Celular/tablet: atrás da página inteira; desktop: só na coluna da direita
+          focused ? "absolute inset-0" : "absolute inset-0 lg:static lg:col-start-2 lg:row-span-3 lg:row-start-1",
         )}
       />
 
       <header
         className={cn(
-          "flex items-center justify-between px-4 pt-6 sm:px-8 lg:items-start lg:self-start lg:px-10 lg:pt-10 xl:px-14",
+          "relative flex items-center justify-between px-4 pt-6 sm:px-8 lg:items-start lg:self-start lg:px-10 lg:pt-10 xl:px-14",
           !focused && "lg:col-start-1 lg:row-start-1",
         )}
       >
         <Logo className="relative" />
-        <ThemeToggle className={cn("lg:hidden", focused && floatingToggle)} />
+        <ThemeToggle className={cn("lg:hidden", floatingToggle)} />
       </header>
       {/* Sobre o padrão do fundo: card translúcido com desfoque para o botão não sumir */}
       <ThemeToggle className={cn("absolute top-6 right-6 hidden lg:inline-flex", floatingToggle)} />
@@ -64,7 +66,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
 
       <main
         className={cn(
-          "relative flex justify-center px-4 pt-8 pb-10 sm:items-center sm:px-8",
+          "relative flex items-center justify-center px-4 py-8 sm:px-8",
           !focused && "lg:col-start-2 lg:row-start-2 lg:py-0",
         )}
       >

@@ -8,14 +8,14 @@ import { appConfig, routes } from "@/config/app";
 
 /**
  * O texto fica numa "folha" sobre o padrão do login: margem em volta, cabeçalho fixo e rolagem só dentro dela.
- * No celular a folha ocupa a tela toda.
+ * No celular a folha tem uma margem menor, mas o padrão continua aparecendo em volta.
  */
 export default function LegalLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="relative flex h-dvh items-center justify-center md:p-8">
+    <div className="relative flex h-dvh items-center justify-center p-3 sm:p-6 md:p-8">
       {/* Sem receber cliques, para não cobrir a barra de rolagem da folha */}
-      <AuthPatternArcs className="pointer-events-none fixed inset-0 hidden size-full opacity-20 md:block dark:opacity-30" />
-      <div className="relative flex size-full max-w-3xl flex-col overflow-hidden bg-background md:rounded-2xl md:border md:bg-card md:shadow-lg">
+      <AuthPatternArcs className="pointer-events-none fixed inset-0 size-full opacity-20 dark:opacity-30" />
+      <div className="relative flex size-full max-w-3xl flex-col overflow-hidden rounded-2xl border bg-card shadow-lg">
         <header className="grid grid-cols-[1fr_auto_1fr] items-center border-b px-4 py-3 sm:px-8">
           <Link
             href={routes.signIn}
