@@ -60,10 +60,13 @@ export function CodeForm({ id, label, description, submitLabel, pendingLabel, pe
             </Field>
           )}
         />
-        <SubmitButton pending={pending} pendingLabel={pendingLabel}>
-          {submitLabel}
-        </SubmitButton>
-        {children}
+        {/* Ações secundárias (código de recuperação, reenviar) ficam coladas ao botão principal */}
+        <div className="flex flex-col gap-2">
+          <SubmitButton pending={pending} pendingLabel={pendingLabel}>
+            {submitLabel}
+          </SubmitButton>
+          {children}
+        </div>
       </FieldGroup>
     </form>
   );
