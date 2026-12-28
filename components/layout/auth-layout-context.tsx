@@ -1,6 +1,11 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, use, useEffect, useState, type ReactNode } from "react";
+import { routes } from "@/config/app";
+
+/** Rotas sem o painel da esquerda desde o primeiro passo: ele só aparece nos formulários de sign in e sign up. */
+const FOCUSED_ROUTES: readonly string[] = [routes.forgotPassword];
 
 type AuthLayoutContextValue = { focused: boolean; setFocusCount: (update: (count: number) => number) => void };
 
@@ -13,7 +18,8 @@ export function AuthLayoutProvider({ children }: { children: ReactNode }) {
 }
 
 export function useAuthLayoutFocused() {
-  return use(AuthLayoutContext)?.focused ?? false;
+  const pathname = usePathname();
+  return (use(AuthLayoutContext)?.focused ?? false) || FOCUSED_ROUTES.includes(pathname);
 }
 
 /** Enquanto a etapa estiver na tela, o layout mostra só o logo e o card sobre o padrão (sem o painel). */

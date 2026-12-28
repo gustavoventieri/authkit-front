@@ -3,6 +3,7 @@
 import { toast } from "sonner";
 import { AuthCard } from "@/components/auth/auth-card";
 import { CodeForm } from "@/components/auth/code-form";
+import { useFocusedAuthLayout } from "@/components/layout/auth-layout-context";
 import { Button } from "@/components/ui/button";
 import { env } from "@/config/env";
 import { useResendVerificationCode, useVerifyEmail } from "@/hooks/auth/use-verify-email";
@@ -18,6 +19,7 @@ type VerifyEmailStepProps = {
 };
 
 export function VerifyEmailStep({ email, codeAlreadySent, onVerified }: VerifyEmailStepProps) {
+  useFocusedAuthLayout();
   const verify = useVerifyEmail();
   const resend = useResendVerificationCode();
   const cooldown = useCountdown(codeAlreadySent ? env.NEXT_PUBLIC_RESEND_COOLDOWN_SECONDS : 0);
