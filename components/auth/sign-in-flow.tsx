@@ -43,6 +43,7 @@ export function SignInFlow() {
           email={step.email}
           codeAlreadySent={false}
           onVerified={(challenge) => setStep(stepForChallenge(challenge))}
+          onChangeEmail={() => setStep({ name: "credentials" })}
         />
       );
     case "mfa-verify":
