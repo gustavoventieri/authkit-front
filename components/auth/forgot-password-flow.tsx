@@ -4,11 +4,11 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { AuthCard } from "@/components/auth/auth-card";
-import { OTP_LABEL, OTP_MESSAGE, OtpField } from "@/components/auth/otp-field";
+import { CodeForm } from "@/components/auth/code-form";
 import { PasswordInput } from "@/components/auth/password-input";
 import { PasswordRequirements } from "@/components/auth/password-requirements";
 import { FormAlert } from "@/components/shared/form-alert";
@@ -18,18 +18,17 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { routes } from "@/config/app";
 import { env } from "@/config/env";
-import { useForgotPassword, useResetPassword } from "@/hooks/auth/use-password-reset";
+import { useForgotPassword, useResetPassword, useVerifyResetCode } from "@/hooks/auth/use-password-reset";
 import { useCountdown } from "@/hooks/ui/use-countdown";
 import { isApiError } from "@/lib/api-error";
 import { getErrorMessage } from "@/lib/api-messages";
 import { MAX_PASSWORD_LENGTH } from "@/data/password-rules";
-import { emailSchema, otpSchema, passwordSchema } from "@/lib/validation";
+import { emailSchema, passwordSchema } from "@/lib/validation";
 
 const requestSchema = z.object({ email: emailSchema });
 
 const resetSchema = z
   .object({
-    code: otpSchema,
     newPassword: passwordSchema,
     confirmPassword: z.string().min(1, "Confirm your new password."),
   })
@@ -38,7 +37,11 @@ const resetSchema = z
     message: "Passwords don't match.",
   });
 
-type Step = { name: "request" } | { name: "reset"; email: string } | { name: "done" };
+type Step =
+  | { name: "request" }
+  | { name: "code"; email: string }
+  | { name: "password"; email: string; code: string }
+  | { name: "done" };
 
 const backToSignIn = (
   <Link href={routes.signIn} className="font-medium text-link underline underline-offset-4 hover:decoration-2">
@@ -86,16 +89,11 @@ function resetErrorMessage(error: unknown): string {
   return getErrorMessage(error);
 }
 
-function ResetStep({ email, onReset }: { email: string; onReset: () => void }) {
-  const reset = useResetPassword();
+/** Primeiro só o código: a API confere sem gastá-lo, e só então vem a nova senha. */
+function CodeStep({ email, onVerified }: { email: string; onVerified: (code: string) => void }) {
+  const verify = useVerifyResetCode();
   const forgot = useForgotPassword();
   const cooldown = useCountdown(env.NEXT_PUBLIC_RESEND_COOLDOWN_SECONDS);
-  const form = useForm({
-    resolver: zodResolver(resetSchema),
-    defaultValues: { code: "", newPassword: "", confirmPassword: "" },
-  });
-  const { errors } = form.formState;
-  const newPassword = useWatch({ control: form.control, name: "newPassword" });
 
   function resend() {
     forgot.mutate(email, {
@@ -110,7 +108,7 @@ function ResetStep({ email, onReset }: { email: string; onReset: () => void }) {
   return (
     <AuthCard
       focusTitle
-      title="Choose a new password"
+      title="Check your email"
       description={
         <>
           If an account exists for <strong className="font-medium text-foreground">{email}</strong>, we sent it a 6-digit code.
@@ -118,40 +116,42 @@ function ResetStep({ email, onReset }: { email: string; onReset: () => void }) {
       }
       footer={backToSignIn}
     >
-      <form
-        noValidate
-        onSubmit={form.handleSubmit(({ code, newPassword: password }) =>
-          reset.mutate({ email, code, newPassword: password }, { onSuccess: onReset }),
-        )}
+      <CodeForm
+        id="reset-code"
+        label="Code"
+        submitLabel="Continue"
+        pendingLabel="Checking code…"
+        pending={verify.isPending}
+        error={verify.error ? resetErrorMessage(verify.error) : null}
+        onSubmit={(code) => verify.mutate({ email, code }, { onSuccess: () => onVerified(code) })}
       >
+        <Button type="button" variant="ghost" onClick={resend} disabled={cooldown.running || forgot.isPending}>
+          {cooldown.running ? `Resend code in ${cooldown.seconds}s` : "Resend code"}
+        </Button>
+      </CodeForm>
+    </AuthCard>
+  );
+}
+
+function PasswordStep({ email, code, onReset, onBack }: { email: string; code: string; onReset: () => void; onBack: () => void }) {
+  const reset = useResetPassword();
+  const form = useForm({ resolver: zodResolver(resetSchema), defaultValues: { newPassword: "", confirmPassword: "" } });
+  const { errors } = form.formState;
+  const newPassword = useWatch({ control: form.control, name: "newPassword" });
+  // O código pode expirar entre as duas etapas: nesse caso o usuário volta para pedir outro
+  const codeExpired = isApiError(reset.error, 400) || isApiError(reset.error, 404);
+
+  return (
+    <AuthCard focusTitle title="Choose a new password" description="Use a password you don't use anywhere else." footer={backToSignIn}>
+      <form noValidate onSubmit={form.handleSubmit(({ newPassword: password }) => reset.mutate({ email, code, newPassword: password }, { onSuccess: onReset }))}>
         <FieldGroup>
           <FormAlert message={reset.error ? resetErrorMessage(reset.error) : null} />
-          <Controller
-            control={form.control}
-            name="code"
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="reset-code" className={OTP_LABEL}>
-                  Code
-                </FieldLabel>
-                <OtpField
-                  id="reset-code"
-                  value={field.value}
-                  onChange={field.onChange}
-                  invalid={fieldState.invalid}
-                  describedBy={fieldState.error ? "reset-code-error" : undefined}
-                  disabled={reset.isPending}
-                />
-                <FieldError id="reset-code-error" errors={[fieldState.error]} className={OTP_MESSAGE} />
-              </Field>
-            )}
-          />
           <Field data-invalid={!!errors.newPassword}>
             <FieldLabel htmlFor="new-password">New password</FieldLabel>
             <PasswordInput
               id="new-password"
               autoComplete="new-password"
-            maxLength={MAX_PASSWORD_LENGTH}
+              maxLength={MAX_PASSWORD_LENGTH}
               aria-invalid={!!errors.newPassword}
               aria-describedby={`new-password-requirements${errors.newPassword ? " new-password-error" : ""}`}
               {...form.register("newPassword")}
@@ -164,7 +164,7 @@ function ResetStep({ email, onReset }: { email: string; onReset: () => void }) {
             <PasswordInput
               id="confirm-new-password"
               autoComplete="new-password"
-            maxLength={MAX_PASSWORD_LENGTH}
+              maxLength={MAX_PASSWORD_LENGTH}
               aria-invalid={!!errors.confirmPassword}
               aria-describedby={errors.confirmPassword ? "confirm-new-password-error" : undefined}
               {...form.register("confirmPassword")}
@@ -174,9 +174,11 @@ function ResetStep({ email, onReset }: { email: string; onReset: () => void }) {
           <SubmitButton pending={reset.isPending} pendingLabel="Updating password…">
             Update password
           </SubmitButton>
-          <Button type="button" variant="ghost" onClick={resend} disabled={cooldown.running || forgot.isPending}>
-            {cooldown.running ? `Resend code in ${cooldown.seconds}s` : "Resend code"}
-          </Button>
+          {codeExpired && (
+            <Button type="button" variant="ghost" onClick={onBack}>
+              Enter a new code
+            </Button>
+          )}
         </FieldGroup>
       </form>
     </AuthCard>
@@ -203,7 +205,21 @@ function DoneStep() {
 export function ForgotPasswordFlow() {
   const [step, setStep] = useState<Step>({ name: "request" });
 
-  if (step.name === "reset") return <ResetStep email={step.email} onReset={() => setStep({ name: "done" })} />;
-  if (step.name === "done") return <DoneStep />;
-  return <RequestStep onRequested={(email) => setStep({ name: "reset", email })} />;
+  switch (step.name) {
+    case "code":
+      return <CodeStep email={step.email} onVerified={(code) => setStep({ name: "password", email: step.email, code })} />;
+    case "password":
+      return (
+        <PasswordStep
+          email={step.email}
+          code={step.code}
+          onReset={() => setStep({ name: "done" })}
+          onBack={() => setStep({ name: "code", email: step.email })}
+        />
+      );
+    case "done":
+      return <DoneStep />;
+    default:
+      return <RequestStep onRequested={(email) => setStep({ name: "code", email })} />;
+  }
 }
