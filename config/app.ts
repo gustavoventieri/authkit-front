@@ -23,6 +23,13 @@ export const guestRoutes: readonly string[] = [routes.signIn, routes.signUp, rou
 /** Abertas a todos, com ou sem sessão. */
 export const publicRoutes: readonly string[] = [routes.terms, routes.privacy];
 
+/** sessionStorage dos fluxos de várias etapas (sobrevivem ao refresh da aba); o logout limpa todos. */
+export const FLOW_STORAGE_KEYS = {
+  signIn: "olimpo.flow.sign-in",
+  signUp: "olimpo.flow.sign-up",
+  forgotPassword: "olimpo.flow.forgot-password",
+} as const;
+
 /** Cookie httpOnly do refresh token, definido pela API. Indica que existe uma sessão. */
 export const SESSION_COOKIE = "refresh_token";
 

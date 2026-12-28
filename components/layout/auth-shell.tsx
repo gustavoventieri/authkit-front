@@ -32,6 +32,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
 
   return (
     <div
+      data-auth-frame
       className={cn(
         "relative grid min-h-dvh",
         focused ? "grid-rows-[auto_1fr]" : "grid-rows-[auto_1fr_auto] lg:grid-cols-2 lg:grid-rows-[1fr_auto_1fr]",

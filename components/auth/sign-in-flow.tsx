@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { MfaSetupStep } from "@/components/auth/mfa-setup-step";
 import { MfaVerifyStep } from "@/components/auth/mfa-verify-step";
 import { RecoveryCodesStep } from "@/components/auth/recovery-codes-step";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { VerifyEmailStep } from "@/components/auth/verify-email-step";
-import { routes } from "@/config/app";
+import { FLOW_STORAGE_KEYS, routes } from "@/config/app";
 import { useCompleteSignIn } from "@/hooks/auth/use-complete-sign-in";
+import { challengeIsValid, usePersistedStep } from "@/hooks/ui/use-persisted-step";
 import { REDIRECT_PARAM, safeRedirectPath } from "@/lib/redirect";
 import type { MfaChallenge } from "@/types";
 
@@ -32,8 +32,17 @@ function destination() {
   return safeRedirectPath(new URLSearchParams(window.location.search).get(REDIRECT_PARAM));
 }
 
+/** Os códigos de recuperação não são guardados: são segredos e só aparecem uma vez. */
+function toStored(step: Step): Step | null {
+  return step.name === "credentials" || step.name === "recovery-codes" ? null : step;
+}
+
+function isValid(step: Step) {
+  return step.name === "mfa-verify" || step.name === "mfa-setup" ? challengeIsValid(step.challenge) : step.name === "verify-email";
+}
+
 export function SignInFlow() {
-  const [step, setStep] = useState<Step>({ name: "credentials" });
+  const [step, setStep] = usePersistedStep<Step>(FLOW_STORAGE_KEYS.signIn, { name: "credentials" }, { toStored, isValid });
   const completeSignIn = useCompleteSignIn();
 
   switch (step.name) {

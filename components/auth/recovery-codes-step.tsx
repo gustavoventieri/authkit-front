@@ -1,7 +1,7 @@
 "use client";
 
 import { Copy, Download } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { AuthCard } from "@/components/auth/auth-card";
 import { useFocusedAuthLayout } from "@/components/layout/auth-layout-context";
@@ -15,6 +15,14 @@ export function RecoveryCodesStep({ codes, onContinue }: { codes: string[]; onCo
   const [saved, setSaved] = useState(false);
   const checkboxId = useId();
   const text = codes.join("\n");
+
+  // Os códigos só existem nesta tela: avisa antes de um refresh ou de fechar a aba sem salvá-los
+  useEffect(() => {
+    if (saved) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [saved]);
 
   async function copy() {
     try {

@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { routes } from "@/config/app";
+import { clearFlowStorage } from "@/hooks/ui/use-persisted-step";
 import { sessionService } from "@/services/session.service";
 
 /** Tempo mínimo da tela de saída, para ela não piscar quando a API responde rápido. */
@@ -24,6 +25,7 @@ export function useLogout() {
       ]),
     onSettled: () => {
       queryClient.clear();
+      clearFlowStorage();
       window.location.replace(routes.signIn);
     },
   });

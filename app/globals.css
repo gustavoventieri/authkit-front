@@ -199,3 +199,15 @@
     scrollbar-color: var(--primary) transparent;
   }
 }
+
+/* Refresh no meio de um fluxo: esconde o conteúdo até a etapa guardada voltar (se o JS falhar, aparece em 1,5s) */
+/* opacity (não visibility): o campo do código precisa poder receber o foco enquanto está escondido */
+[data-restoring] [data-auth-frame] > :not(svg) {
+  opacity: 0;
+  animation: reveal-after-restore 0s 1.5s forwards;
+}
+@keyframes reveal-after-restore {
+  to {
+    opacity: 1;
+  }
+}
