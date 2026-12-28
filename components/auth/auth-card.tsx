@@ -33,7 +33,7 @@ export function AuthCard({ title, description, footer, focusTitle = false, child
   }, [focusTitle]);
 
   return (
-    <Card className={cn("w-full sm:[--card-spacing:--spacing(8)]", focused && ROOMY)}>
+    <Card className={cn("w-full sm:py-10 sm:[--card-spacing:--spacing(8)] sm:has-data-[slot=card-footer]:pb-0", focused && ROOMY)}>
       <CardHeader>
         <CardTitle>
           <h1 ref={titleRef} tabIndex={-1} className={cn("font-semibold outline-none", focused ? "text-2xl tracking-tight" : "text-xl")}>
