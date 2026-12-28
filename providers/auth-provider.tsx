@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { createContext, use, useEffect, type ReactNode } from "react";
 import { roles, routes, type Role } from "@/config/app";
 import { useAuth } from "@/hooks/auth/use-auth";
@@ -21,12 +20,12 @@ const AuthContext = createContext<AuthContextValue | null>(null);
  * quem autoriza de verdade é a API em cada requisição.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const router = useRouter();
   const { data: user, error } = useAuth();
 
   useEffect(() => {
-    if (isApiError(error, 401)) router.replace(routes.signIn);
-  }, [error, router]);
+    // Carregamento completo pelo mesmo motivo do logout: não reaproveitar telas guardadas com estado
+    if (isApiError(error, 401)) window.location.replace(routes.signIn);
+  }, [error]);
 
   if (error && !isApiError(error, 401)) {
     throw error;
