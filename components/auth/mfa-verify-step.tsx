@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AuthCard } from "@/components/auth/auth-card";
+import { useFocusedAuthLayout } from "@/components/layout/auth-layout-context";
 import { CodeForm } from "@/components/auth/code-form";
 import { FormAlert } from "@/components/shared/form-alert";
 import { SubmitButton } from "@/components/shared/submit-button";
@@ -19,6 +20,7 @@ import type { MfaChallenge } from "@/types";
 const recoverySchema = z.object({ recoveryCode: recoveryCodeSchema });
 
 export function MfaVerifyStep({ challenge, onVerified }: { challenge: MfaChallenge; onVerified: () => void }) {
+  useFocusedAuthLayout();
   const [useRecovery, setUseRecovery] = useState(false);
   const verify = useVerifyTotp();
   const recovery = useRecoveryCodeSignIn();

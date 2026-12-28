@@ -4,12 +4,14 @@ import { Copy, Download } from "lucide-react";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 import { AuthCard } from "@/components/auth/auth-card";
+import { useFocusedAuthLayout } from "@/components/layout/auth-layout-context";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { appConfig } from "@/config/app";
 
 export function RecoveryCodesStep({ codes, onContinue }: { codes: string[]; onContinue: () => void }) {
+  useFocusedAuthLayout();
   const [saved, setSaved] = useState(false);
   const checkboxId = useId();
   const text = codes.join("\n");

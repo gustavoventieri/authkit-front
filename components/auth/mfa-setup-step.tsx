@@ -4,6 +4,7 @@ import { Copy } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { AuthCard } from "@/components/auth/auth-card";
+import { useFocusedAuthLayout } from "@/components/layout/auth-layout-context";
 import { CodeForm } from "@/components/auth/code-form";
 import { FormAlert } from "@/components/shared/form-alert";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,7 @@ function SetupSkeleton() {
 }
 
 export function MfaSetupStep({ challenge, onCompleted }: MfaSetupStepProps) {
+  useFocusedAuthLayout();
   const setup = useSetupTotp();
   const confirm = useConfirmTotpSetup();
   const requested = useRef(false);
