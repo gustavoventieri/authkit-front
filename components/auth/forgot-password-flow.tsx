@@ -8,7 +8,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { AuthCard } from "@/components/auth/auth-card";
-import { OtpField } from "@/components/auth/otp-field";
+import { OTP_LABEL, OTP_MESSAGE, OtpField } from "@/components/auth/otp-field";
 import { PasswordInput } from "@/components/auth/password-input";
 import { PasswordRequirements } from "@/components/auth/password-requirements";
 import { FormAlert } from "@/components/shared/form-alert";
@@ -131,7 +131,9 @@ function ResetStep({ email, onReset }: { email: string; onReset: () => void }) {
             name="code"
             render={({ field, fieldState }) => (
               <Field data-invalid={fieldState.invalid}>
-                <FieldLabel htmlFor="reset-code">Code</FieldLabel>
+                <FieldLabel htmlFor="reset-code" className={OTP_LABEL}>
+                  Code
+                </FieldLabel>
                 <OtpField
                   id="reset-code"
                   value={field.value}
@@ -140,7 +142,7 @@ function ResetStep({ email, onReset }: { email: string; onReset: () => void }) {
                   describedBy={fieldState.error ? "reset-code-error" : undefined}
                   disabled={reset.isPending}
                 />
-                <FieldError id="reset-code-error" errors={[fieldState.error]} />
+                <FieldError id="reset-code-error" errors={[fieldState.error]} className={OTP_MESSAGE} />
               </Field>
             )}
           />
