@@ -12,7 +12,9 @@ const ROOMY = cn(
   "[&_[data-slot=field-label]]:text-base",
   "[&_[data-slot=input-group]]:h-12 [&_[data-slot=input]]:h-12 [&_[data-slot=input]]:text-base [&_[data-slot=input-group-control]]:text-base",
   "[&_[data-slot=button][data-size=default]]:h-12 [&_[data-slot=button][data-size=default]]:text-base",
+  // Caixas do código maiores a partir do tablet; no celular ficam em 48px para caber na largura
   "[&_[data-slot=input-otp-slot]]:size-12 [&_[data-slot=input-otp-slot]]:text-lg",
+  "sm:[&_[data-slot=input-otp-group]]:gap-3 sm:[&_[data-slot=input-otp-slot]]:size-14 sm:[&_[data-slot=input-otp-slot]]:text-xl",
 );
 
 type AuthCardProps = {
