@@ -20,6 +20,12 @@ export const routes = {
 /** Rotas de quem ainda não entrou: com sessão, o usuário é mandado para a home. */
 export const guestRoutes: readonly string[] = [routes.signIn, routes.signUp, routes.forgotPassword];
 
+/**
+ * O navegador chama a API por aqui, no mesmo domínio do front; o proxy.ts repassa no servidor para API_URL
+ * (com o bypass secret do Vercel). Assim o secret não vai para o navegador e os cookies são do próprio front.
+ */
+export const API_PROXY_PATH = "/api";
+
 /** Abertas a todos, com ou sem sessão. */
 export const publicRoutes: readonly string[] = [routes.terms, routes.privacy];
 
