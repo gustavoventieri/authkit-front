@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { appConfig } from "@/config/app";
+import { env } from "@/config/env";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -15,6 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
   title: { default: appConfig.name, template: `%s · ${appConfig.name}` },
   description: appConfig.description,
 };

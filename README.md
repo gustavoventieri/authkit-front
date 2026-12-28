@@ -28,6 +28,7 @@ Open http://localhost:3000.
 
 | Variable | Description |
 |----------|-------------|
+| `NEXT_PUBLIC_SITE_URL` | Public URL of this site, without a trailing slash; used by `sitemap.xml`, `robots.txt` and metadata (e.g. `https://olimpo.example.com`) |
 | `NEXT_PUBLIC_API_URL` | API base URL, including the context path (e.g. `http://localhost:8080/api/v1`) |
 | `NEXT_PUBLIC_RESEND_COOLDOWN_SECONDS` | Seconds before a new email code can be requested; keep it equal to the API's `EMAIL_CODE_RESEND_INTERVAL` |
 
