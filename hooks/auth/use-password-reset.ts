@@ -7,6 +7,10 @@ export function useForgotPassword() {
   return useMutation({ mutationFn: passwordService.forgotPassword });
 }
 
+export function useVerifyResetCode() {
+  return useMutation({ mutationFn: passwordService.verifyResetCode });
+}
+
 export function useResetPassword() {
   return useMutation({ mutationFn: passwordService.resetPassword });
 }

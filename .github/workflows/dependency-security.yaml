@@ -1,0 +1,20 @@
+name: Dependency Security
+
+on:
+  workflow_call:
+
+jobs:
+  grype:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Sem imagem Docker no front: o Grype lê as dependências do pnpm-lock.yaml
+      - name: Run Grype
+        uses: anchore/scan-action@v6
+        with:
+          path: "."
+          fail-build: true
+          severity-cutoff: high
+          output-format: "table"

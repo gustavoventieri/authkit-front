@@ -4,6 +4,7 @@ import { LogOut } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { SigningOutOverlay } from "@/components/layout/signing-out-overlay";
 import { Spinner } from "@/components/ui/spinner";
 import { useLogout } from "@/hooks/auth/use-logout";
 import { useCurrentUser } from "@/providers/auth-provider";
@@ -25,6 +26,8 @@ export function AppHeader() {
           </Button>
         </div>
       </div>
+      {/* Continua na tela depois do sucesso, até a página de login carregar */}
+      {(logout.isPending || logout.isSuccess) && <SigningOutOverlay />}
     </header>
   );
 }

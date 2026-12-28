@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { AuthCard } from "@/components/auth/auth-card";
 import { MfaSetupStep } from "@/components/auth/mfa-setup-step";
@@ -25,9 +24,16 @@ function stepForChallenge(challenge: MfaChallenge): Step {
   return challenge.status === "MFA_REQUIRED" ? { name: "mfa-verify", challenge } : { name: "mfa-setup", challenge };
 }
 
+/**
+ * Lido só ao concluir o login: ler o ?next durante a renderização (useSearchParams) obrigaria um
+ * Suspense, e a página mostraria um carregamento antes do formulário.
+ */
+function destination() {
+  return safeRedirectPath(new URLSearchParams(window.location.search).get(REDIRECT_PARAM));
+}
+
 export function SignInFlow() {
   const [step, setStep] = useState<Step>({ name: "credentials" });
-  const destination = safeRedirectPath(useSearchParams().get(REDIRECT_PARAM));
   const completeSignIn = useCompleteSignIn();
 
   switch (step.name) {
@@ -40,11 +46,11 @@ export function SignInFlow() {
         />
       );
     case "mfa-verify":
-      return <MfaVerifyStep challenge={step.challenge} onVerified={() => completeSignIn(destination)} />;
+      return <MfaVerifyStep challenge={step.challenge} onVerified={() => completeSignIn(destination())} />;
     case "mfa-setup":
       return <MfaSetupStep challenge={step.challenge} onCompleted={(codes) => setStep({ name: "recovery-codes", codes })} />;
     case "recovery-codes":
-      return <RecoveryCodesStep codes={step.codes} onContinue={() => completeSignIn(destination)} />;
+      return <RecoveryCodesStep codes={step.codes} onContinue={() => completeSignIn(destination())} />;
     default:
       return (
         <AuthCard

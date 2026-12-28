@@ -1,12 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { createContext, use, useEffect, type ReactNode } from "react";
 import { roles, routes, type Role } from "@/config/app";
 import { useAuth } from "@/hooks/auth/use-auth";
 import { isApiError } from "@/lib/api-error";
 import type { CurrentUser } from "@/types";
-import { Spinner } from "@/components/ui/spinner";
+import { AppSkeleton } from "@/components/layout/app-skeleton";
 
 type AuthContextValue = {
   user: CurrentUser;
@@ -21,24 +20,19 @@ const AuthContext = createContext<AuthContextValue | null>(null);
  * quem autoriza de verdade é a API em cada requisição.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const router = useRouter();
   const { data: user, error } = useAuth();
 
   useEffect(() => {
-    if (isApiError(error, 401)) router.replace(routes.signIn);
-  }, [error, router]);
+    // Carregamento completo pelo mesmo motivo do logout: não reaproveitar telas guardadas com estado
+    if (isApiError(error, 401)) window.location.replace(routes.signIn);
+  }, [error]);
 
   if (error && !isApiError(error, 401)) {
     throw error;
   }
 
   if (!user) {
-    return (
-      <output className="flex min-h-dvh items-center justify-center" aria-live="polite">
-        <Spinner className="size-6 text-link" />
-        <span className="sr-only">Loading your account…</span>
-      </output>
-    );
+    return <AppSkeleton />;
   }
 
   const value: AuthContextValue = {

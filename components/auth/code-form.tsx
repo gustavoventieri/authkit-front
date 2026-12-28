@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
-import { OtpField } from "@/components/auth/otp-field";
+import { OTP_LABEL, OTP_MESSAGE, OtpField } from "@/components/auth/otp-field";
 import { FormAlert } from "@/components/shared/form-alert";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -39,7 +39,9 @@ export function CodeForm({ id, label, description, submitLabel, pendingLabel, pe
           name="code"
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={id}>{label}</FieldLabel>
+              <FieldLabel htmlFor={id} className={OTP_LABEL}>
+                {label}
+              </FieldLabel>
               <OtpField
                 id={id}
                 value={field.value}
@@ -47,9 +49,14 @@ export function CodeForm({ id, label, description, submitLabel, pendingLabel, pe
                 invalid={fieldState.invalid}
                 describedBy={[description ? descriptionId : "", fieldState.error ? errorId : ""].join(" ").trim() || undefined}
                 disabled={pending}
+                focusOnMount
               />
-              {description && <FieldDescription id={descriptionId}>{description}</FieldDescription>}
-              <FieldError id={errorId} errors={[fieldState.error]} />
+              {description && (
+                <FieldDescription id={descriptionId} className={OTP_MESSAGE}>
+                  {description}
+                </FieldDescription>
+              )}
+              <FieldError id={errorId} errors={[fieldState.error]} className={OTP_MESSAGE} />
             </Field>
           )}
         />

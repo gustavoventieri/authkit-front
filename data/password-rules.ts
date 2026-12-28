@@ -28,7 +28,6 @@ export const passwordRules: PasswordRule[] = [
   { id: "lowercase", label: "One lowercase letter", test: (password) => /[a-z]/.test(password) },
   { id: "number", label: "One number", test: (password) => /[0-9]/.test(password) },
   { id: "special", label: "One special character", test: (password) => /[^A-Za-z0-9]/u.test(password) },
-  { id: "no-emoji", label: "No emoji", test: (password) => !containsEmoji(password) },
   // O front trava em 32 caracteres (a API aceita até 72); os 72 bytes da API continuam valendo por
   // baixo, porque alguns alfabetos ocupam 3 bytes por caractere
   {
@@ -42,6 +41,22 @@ export function hasLineBreak(password: string): boolean {
   return LINE_BREAKS.test(password);
 }
 
+/** Inclui as travas fora da lista visível: sem emoji e sem quebra de linha. */
 export function meetsPasswordPolicy(password: string): boolean {
-  return !hasLineBreak(password) && passwordRules.every((rule) => rule.test(password));
+  return !containsEmoji(password) && !hasLineBreak(password) && passwordRules.every((rule) => rule.test(password));
+}
+
+export type PasswordStrength = 0 | 1 | 2 | 3 | 4;
+
+/**
+ * Só indicativo, para a barra de força: 0 vazio, 1 fraca (fora da política), 2 a 4 conforme o tamanho.
+ * Muitos caracteres repetidos baixam um nível.
+ */
+export function passwordStrength(password: string): PasswordStrength {
+  if (!password) return 0;
+  if (!meetsPasswordPolicy(password)) return 1;
+  const length = characterCount(password);
+  let level = length >= 16 ? 4 : length >= 12 ? 3 : 2;
+  if (new Set(password).size < length / 2) level -= 1;
+  return Math.max(level, 2) as PasswordStrength;
 }

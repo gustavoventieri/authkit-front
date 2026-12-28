@@ -4,10 +4,11 @@ import { Copy } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { AuthCard } from "@/components/auth/auth-card";
+import { useFocusedAuthLayout } from "@/components/layout/auth-layout-context";
 import { CodeForm } from "@/components/auth/code-form";
 import { FormAlert } from "@/components/shared/form-alert";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { Skeleton } from "@/components/ui/skeleton";
 import { appConfig } from "@/config/app";
 import { useConfirmTotpSetup, useSetupTotp } from "@/hooks/auth/use-mfa";
 import { getErrorMessage } from "@/lib/api-messages";
@@ -27,7 +28,34 @@ type MfaSetupStepProps = {
   onCompleted: (recoveryCodes: string[]) => void;
 };
 
+const SETUP_DESCRIPTION =
+  "Scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy…), then enter the 6-digit code it shows.";
+
+/** Mesmo formato da etapa pronta (QR code, chave e campo do código), para nada mudar de lugar ao carregar. */
+function SetupSkeleton() {
+  return (
+    <output className="flex flex-col gap-6" aria-live="polite">
+      <span className="sr-only">Preparing your authenticator setup…</span>
+      <div className="flex flex-col items-center gap-3">
+        <Skeleton className="size-48 rounded-lg" />
+        <div className="flex w-full flex-col items-center gap-1">
+          <Skeleton className="h-5 w-56" />
+          <Skeleton className="h-8 w-72" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col items-center gap-1.5">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-14 w-[24.75rem] max-w-full" />
+        </div>
+        <Skeleton className="h-12 w-full rounded-lg" />
+      </div>
+    </output>
+  );
+}
+
 export function MfaSetupStep({ challenge, onCompleted }: MfaSetupStepProps) {
+  useFocusedAuthLayout();
   const setup = useSetupTotp();
   const confirm = useConfirmTotpSetup();
   const requested = useRef(false);
@@ -64,15 +92,8 @@ export function MfaSetupStep({ challenge, onCompleted }: MfaSetupStepProps) {
 
   if (!totp) {
     return (
-      <AuthCard focusTitle title="Set up two-factor authentication">
-        {setup.error ? (
-          <FormAlert message={getErrorMessage(setup.error)} />
-        ) : (
-          <output className="flex justify-center py-8" aria-live="polite">
-            <Spinner className="size-6 text-link" />
-            <span className="sr-only">Preparing your authenticator setup…</span>
-          </output>
-        )}
+      <AuthCard focusTitle title="Set up two-factor authentication" description={setup.error ? undefined : SETUP_DESCRIPTION}>
+        {setup.error ? <FormAlert message={getErrorMessage(setup.error)} /> : <SetupSkeleton />}
       </AuthCard>
     );
   }
@@ -81,7 +102,7 @@ export function MfaSetupStep({ challenge, onCompleted }: MfaSetupStepProps) {
     <AuthCard
       focusTitle
       title="Set up two-factor authentication"
-      description="Scan the QR code with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy…), then enter the 6-digit code it shows."
+      description={SETUP_DESCRIPTION}
     >
       <div className="flex flex-col gap-6">
         <div className="flex flex-col items-center gap-3">
