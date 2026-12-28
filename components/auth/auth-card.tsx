@@ -20,7 +20,7 @@ export function AuthCard({ title, description, footer, focusTitle = false, child
   }, [focusTitle]);
 
   return (
-    <Card className="w-full sm:[--card-spacing:--spacing(6)]">
+    <Card className="w-full sm:[--card-spacing:--spacing(8)]">
       <CardHeader>
         <CardTitle>
           <h1 ref={titleRef} tabIndex={-1} className="text-xl font-semibold outline-none">
