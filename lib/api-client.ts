@@ -1,4 +1,4 @@
-import { env } from "@/config/env";
+import { API_PROXY_PATH } from "@/config/app";
 import { ApiError, SessionExpiredError } from "@/lib/api-error";
 import type { ApiErrorBody, ApiResponse } from "@/types";
 
@@ -30,11 +30,11 @@ async function send(path: string, { method = "GET", body }: RequestOptions): Pro
   const xsrf = readCookie("XSRF-TOKEN");
   if (method !== "GET" && xsrf) headers.set("X-XSRF-TOKEN", decodeURIComponent(xsrf));
 
-  return fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
+  return fetch(`${API_PROXY_PATH}${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
-    credentials: "include",
+    credentials: "same-origin",
     cache: "no-store",
   });
 }

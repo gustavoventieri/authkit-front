@@ -20,8 +20,21 @@ export const routes = {
 /** Rotas de quem ainda não entrou: com sessão, o usuário é mandado para a home. */
 export const guestRoutes: readonly string[] = [routes.signIn, routes.signUp, routes.forgotPassword];
 
+/**
+ * O navegador chama a API por aqui, no mesmo domínio do front; o proxy.ts repassa no servidor para API_URL
+ * (com o bypass secret do Vercel). Assim o secret não vai para o navegador e os cookies são do próprio front.
+ */
+export const API_PROXY_PATH = "/api";
+
 /** Abertas a todos, com ou sem sessão. */
 export const publicRoutes: readonly string[] = [routes.terms, routes.privacy];
+
+/** sessionStorage dos fluxos de várias etapas (sobrevivem ao refresh da aba); o logout limpa todos. */
+export const FLOW_STORAGE_KEYS = {
+  signIn: "olimpo.flow.sign-in",
+  signUp: "olimpo.flow.sign-up",
+  forgotPassword: "olimpo.flow.forgot-password",
+} as const;
 
 /** Cookie httpOnly do refresh token, definido pela API. Indica que existe uma sessão. */
 export const SESSION_COOKIE = "refresh_token";

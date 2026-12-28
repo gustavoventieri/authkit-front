@@ -6,20 +6,21 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui, TanStack Q
 
 ## How the session works
 
-- The browser calls the Olimpo API directly with `credentials: "include"`. The API sets the session as `httpOnly` cookies (`access_token`, `refresh_token`): the front never reads or stores tokens, and nothing goes to `localStorage`.
+- The browser never calls the API directly: it calls `/api/*` on the front's own domain, and `proxy.ts` forwards the request on the server to `API_URL` (e.g. `/api/auth/sign-in` → `${API_URL}/auth/sign-in`), adding the `x-vercel-protection-bypass` header when `API_PROTECTION_BYPASS_SECRET` is set. The secret stays on the server, and a header sent by the browser with that name is dropped.
+- The API sets the session as `httpOnly` cookies (`access_token`, `refresh_token`), which pass through the proxy and belong to the front's domain: the front never reads or stores tokens, and nothing goes to `localStorage`.
 - When the access token expires, the API client calls `POST /sessions/refresh` once and retries the request. If the refresh fails, the user is sent to the sign-in page.
 - Mutating requests send the `X-XSRF-TOKEN` header with the value of the API's `XSRF-TOKEN` cookie.
 - `proxy.ts` redirects based on the presence of the session cookie: without a session, protected routes go to `/sign-in` (keeping the destination in `?next`); with a session, the auth pages go to `/`. `/terms` and `/privacy` are open to everyone. The API authorizes every request, so hiding a button is never the only protection.
-- The MFA token used between sign-in steps lives only in memory.
+- The current step of sign-in, sign-up and password reset survives a page refresh (`sessionStorage`, per tab). Passwords and recovery codes are never stored.
 
-The front and the API must be on the same site (e.g. `localhost:3000` + `localhost:8080`, or `app.example.com` + `api.example.com` with `COOKIE_DOMAIN=example.com` on the API), and the front origin must be in the API's `CORS_ALLOWED_ORIGINS`.
+Since every call goes through the front's domain, the browser needs no CORS and the API can keep `COOKIE_DOMAIN` empty. The API's `CORS_ALLOWED_ORIGINS` and `COOKIE_DOMAIN` still apply to clients that call it directly.
 
 ## Running locally
 
 Requirements: Node.js 20+, pnpm and the [Olimpo API](https://github.com/gustavoventieri/olimpo-back) running.
 
 ```bash
-cp .env.example .env.local   # adjust NEXT_PUBLIC_API_URL if needed
+cp .env.example .env.local   # adjust API_URL if needed
 pnpm install
 pnpm dev
 ```
@@ -29,10 +30,11 @@ Open http://localhost:3000.
 | Variable | Description |
 |----------|-------------|
 | `NEXT_PUBLIC_SITE_URL` | Public URL of this site, without a trailing slash; used by `sitemap.xml`, `robots.txt` and metadata (e.g. `https://olimpo.example.com`) |
-| `NEXT_PUBLIC_API_URL` | API base URL, including the context path (e.g. `http://localhost:8080/api/v1`) |
+| `API_URL` | Server only. API URL, including the context path (e.g. `http://localhost:8080/api/v1`, or the API project URL on Vercel) |
+| `API_PROTECTION_BYPASS_SECRET` | Server only. "Protection Bypass for Automation" secret of the API project on Vercel (sent as `x-vercel-protection-bypass`); empty when the API has no Deployment Protection |
 | `NEXT_PUBLIC_RESEND_COOLDOWN_SECONDS` | Seconds before a new email code can be requested; keep it equal to the API's `EMAIL_CODE_RESEND_INTERVAL` |
 
-`NEXT_PUBLIC_` variables are embedded at build time: set them before `pnpm build`.
+`NEXT_PUBLIC_` variables are embedded at build time: set them before `pnpm build`. `API_URL` and `API_PROTECTION_BYPASS_SECRET` are read at runtime, on the server.
 
 ## Scripts
 

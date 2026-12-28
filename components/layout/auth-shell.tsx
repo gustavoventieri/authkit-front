@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
 import { AuthBrandPanel } from "@/components/layout/auth-brand-panel";
 import { AuthFooter } from "@/components/layout/auth-footer";
-import { AuthLayoutProvider, useAuthLayoutFocused } from "@/components/layout/auth-layout-context";
+import { AuthLayoutProvider, useAuthLayoutFocused, useAuthLayoutWide } from "@/components/layout/auth-layout-context";
 import { AuthPatternArcs } from "@/components/layout/auth-pattern-arcs";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -28,9 +28,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
  */
 function AuthFrame({ children }: { children: ReactNode }) {
   const focused = useAuthLayoutFocused();
+  const wide = useAuthLayoutWide();
 
   return (
     <div
+      data-auth-frame
       className={cn(
         "relative grid min-h-dvh",
         focused ? "grid-rows-[auto_1fr]" : "grid-rows-[auto_1fr_auto] lg:grid-cols-2 lg:grid-rows-[1fr_auto_1fr]",
@@ -70,7 +72,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
           !focused && "lg:col-start-2 lg:row-start-2 lg:py-0",
         )}
       >
-        <div className="w-full max-w-[30rem]">{children}</div>
+        <div className={cn("w-full", focused && wide ? "max-w-3xl" : "max-w-[30rem]")}>{children}</div>
       </main>
 
       <AuthFooter

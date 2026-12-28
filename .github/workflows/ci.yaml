@@ -10,7 +10,6 @@ jobs:
     # NEXT_PUBLIC_* entram no bundle durante o build; aqui só precisam ser válidas para o build passar
     env:
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
-      NEXT_PUBLIC_API_URL: http://localhost:8080/api/v1
       NEXT_PUBLIC_RESEND_COOLDOWN_SECONDS: 60
 
     steps:

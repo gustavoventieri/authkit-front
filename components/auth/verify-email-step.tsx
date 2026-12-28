@@ -16,9 +16,11 @@ type VerifyEmailStepProps = {
   /** true quando o código acabou de ser enviado (cadastro); false quando veio do sign-in. */
   codeAlreadySent: boolean;
   onVerified: (challenge: MfaChallenge) => void;
+  /** Volta ao formulário anterior para corrigir um e-mail digitado errado. */
+  onChangeEmail: () => void;
 };
 
-export function VerifyEmailStep({ email, codeAlreadySent, onVerified }: VerifyEmailStepProps) {
+export function VerifyEmailStep({ email, codeAlreadySent, onVerified, onChangeEmail }: VerifyEmailStepProps) {
   useFocusedAuthLayout();
   const verify = useVerifyEmail();
   const resend = useResendVerificationCode();
@@ -41,7 +43,14 @@ export function VerifyEmailStep({ email, codeAlreadySent, onVerified }: VerifyEm
       description={
         <>
           {codeAlreadySent ? "We sent a 6-digit code to " : "Your email is not verified yet. Request a code for "}
-          <strong className="font-medium text-foreground">{email}</strong>.
+          <strong className="font-medium text-foreground">{email}</strong>.{" "}
+          <button
+            type="button"
+            onClick={onChangeEmail}
+            className="rounded-sm font-medium text-link underline underline-offset-4 hover:decoration-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            Wrong email? Change it
+          </button>
         </>
       }
     >

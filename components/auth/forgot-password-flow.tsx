@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleCheck } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -16,10 +15,11 @@ import { SubmitButton } from "@/components/shared/submit-button";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { routes } from "@/config/app";
+import { FLOW_STORAGE_KEYS, routes } from "@/config/app";
 import { env } from "@/config/env";
 import { useForgotPassword, useResetPassword, useVerifyResetCode } from "@/hooks/auth/use-password-reset";
 import { useCountdown } from "@/hooks/ui/use-countdown";
+import { usePersistedStep } from "@/hooks/ui/use-persisted-step";
 import { isApiError } from "@/lib/api-error";
 import { getErrorMessage } from "@/lib/api-messages";
 import { MAX_PASSWORD_LENGTH } from "@/data/password-rules";
@@ -202,8 +202,12 @@ function DoneStep() {
   );
 }
 
+// O código de 6 dígitos é guardado na etapa da nova senha: é de uso único e expira em minutos
+const toStored = (step: Step): Step | null => (step.name === "code" || step.name === "password" ? step : null);
+const isValid = (step: Step) => step.name === "code" || step.name === "password";
+
 export function ForgotPasswordFlow() {
-  const [step, setStep] = useState<Step>({ name: "request" });
+  const [step, setStep] = usePersistedStep<Step>(FLOW_STORAGE_KEYS.forgotPassword, { name: "request" }, { toStored, isValid });
 
   switch (step.name) {
     case "code":

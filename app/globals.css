@@ -78,7 +78,7 @@
   /* Requisito cumprido */
   --success: #15803D;
   /* Senha de força média */
-  --warning: #B45309;
+  --warning: #CA8A04;
   --destructive: #C81E1E;
   --radius: 0.625rem;
   --chart-1: #8F1D2C;
@@ -117,7 +117,7 @@
   --ring: #F23F3F;
   --link: #F23F3F;
   --success: #4ADE80;
-  --warning: #FBBF24;
+  --warning: #FACC15;
   /* Só para bordas e ícones (3,2:1); a mensagem de erro usa o texto creme */
   --destructive: #CE2424;
   --chart-1: #A32035;
@@ -197,5 +197,17 @@
 @supports not selector(::-webkit-scrollbar) {
   html {
     scrollbar-color: var(--primary) transparent;
+  }
+}
+
+/* Refresh no meio de um fluxo: esconde o conteúdo até a etapa guardada voltar (se o JS falhar, aparece em 1,5s) */
+/* opacity (não visibility): o campo do código precisa poder receber o foco enquanto está escondido */
+[data-restoring] [data-auth-frame] > :not(svg) {
+  opacity: 0;
+  animation: reveal-after-restore 0s 1.5s forwards;
+}
+@keyframes reveal-after-restore {
+  to {
+    opacity: 1;
   }
 }

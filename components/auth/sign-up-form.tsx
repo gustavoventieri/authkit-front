@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -29,22 +30,34 @@ const schema = z
     message: "Passwords don't match.",
   });
 
-type SignUpValues = z.infer<typeof schema>;
+export type SignUpValues = z.infer<typeof schema>;
 
-export function SignUpForm({ onSignedUp }: { onSignedUp: (email: string) => void }) {
+type SignUpFormProps = {
+  onSignedUp: (values: SignUpValues) => void;
+  /** Ao voltar da verificação para corrigir o e-mail: mantém o que foi digitado e seleciona o e-mail. */
+  initialValues?: SignUpValues;
+};
+
+export function SignUpForm({ onSignedUp, initialValues }: SignUpFormProps) {
   const signUp = useSignUp();
   const form = useForm<SignUpValues>({
     resolver: zodResolver(schema),
-    defaultValues: { name: "", email: "", password: "", confirmPassword: "" },
+    defaultValues: initialValues ?? { name: "", email: "", password: "", confirmPassword: "" },
   });
+  const editingEmail = !!initialValues;
+
+  useEffect(() => {
+    if (editingEmail) form.setFocus("email", { shouldSelect: true });
+  }, [editingEmail, form]);
   const { errors } = form.formState;
   const passwordValue = useWatch({ control: form.control, name: "password" });
 
-  function onSubmit({ name, email, password }: SignUpValues) {
+  function onSubmit(values: SignUpValues) {
+    const { name, email, password } = values;
     signUp.mutate(
       { name, email, password },
       {
-        onSuccess: () => onSignedUp(email),
+        onSuccess: () => onSignedUp(values),
         onError: (error) => {
           if (isApiError(error, 400) && error.message === "Email already registered") {
             form.setError("email", { message: "An account with this email already exists." }, { shouldFocus: true });
