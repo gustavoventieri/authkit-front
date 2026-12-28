@@ -49,6 +49,7 @@ export function CodeForm({ id, label, description, submitLabel, pendingLabel, pe
                 invalid={fieldState.invalid}
                 describedBy={[description ? descriptionId : "", fieldState.error ? errorId : ""].join(" ").trim() || undefined}
                 disabled={pending}
+                focusOnMount
               />
               {description && (
                 <FieldDescription id={descriptionId} className={OTP_MESSAGE}>

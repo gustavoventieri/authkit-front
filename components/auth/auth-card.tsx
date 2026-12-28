@@ -28,12 +28,15 @@ export function AuthCard({ title, description, footer, focusTitle = false, child
   const titleRef = useRef<HTMLHeadingElement>(null);
   const focused = useAuthLayoutFocused();
 
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  // Os efeitos dos filhos rodam antes: se um campo já pegou o foco (ex.: o código), ele fica com o campo
   useEffect(() => {
-    if (focusTitle) titleRef.current?.focus();
+    if (focusTitle && !cardRef.current?.contains(document.activeElement)) titleRef.current?.focus();
   }, [focusTitle]);
 
   return (
-    <Card className={cn("w-full sm:py-10 sm:[--card-spacing:--spacing(8)] sm:has-data-[slot=card-footer]:pb-0", focused && ROOMY)}>
+    <Card ref={cardRef} className={cn("w-full sm:py-10 sm:[--card-spacing:--spacing(8)] sm:has-data-[slot=card-footer]:pb-0", focused && ROOMY)}>
       <CardHeader>
         <CardTitle>
           <h1 ref={titleRef} tabIndex={-1} className={cn("font-semibold outline-none", focused ? "text-2xl tracking-tight" : "text-xl")}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { useEffect, useRef } from "react";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
 export const OTP_LABEL = "justify-center self-center";
@@ -13,15 +14,24 @@ type OtpFieldProps = {
   invalid?: boolean;
   describedBy?: string;
   disabled?: boolean;
+  /** Leva o foco ao primeiro dígito quando o campo aparece. */
+  focusOnMount?: boolean;
 };
 
 /**
  * 6 dígitos em caixas separadas e centralizadas; autocomplete="one-time-code" deixa o celular sugerir o
  * código recebido. Use com OTP_LABEL/OTP_MESSAGE para centralizar o rótulo e o erro também.
  */
-export function OtpField({ id, value, onChange, invalid, describedBy, disabled }: OtpFieldProps) {
+export function OtpField({ id, value, onChange, invalid, describedBy, disabled, focusOnMount = false }: OtpFieldProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (focusOnMount) inputRef.current?.focus();
+  }, [focusOnMount]);
+
   return (
     <InputOTP
+      ref={inputRef}
       id={id}
       maxLength={6}
       pattern={REGEXP_ONLY_DIGITS}
