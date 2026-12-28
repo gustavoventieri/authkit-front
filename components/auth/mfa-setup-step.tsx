@@ -46,9 +46,9 @@ function SetupSkeleton() {
       <div className="flex flex-col gap-4">
         <div className="flex flex-col items-center gap-1.5">
           <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-11 w-76" />
+          <Skeleton className="h-12 w-[22rem]" />
         </div>
-        <Skeleton className="h-10 w-full rounded-lg" />
+        <Skeleton className="h-12 w-full rounded-lg" />
       </div>
     </output>
   );
