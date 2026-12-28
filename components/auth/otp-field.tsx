@@ -45,7 +45,7 @@ export function OtpField({ id, value, onChange, invalid, describedBy, disabled, 
       containerClassName="justify-center"
     >
       {/* Sem o anel em volta do grupo: com as caixas separadas, o erro fica em cada caixa */}
-      <InputOTPGroup className="gap-2 has-aria-invalid:ring-0 dark:has-aria-invalid:ring-0">
+      <InputOTPGroup className="gap-1.5 sm:gap-2 has-aria-invalid:ring-0 dark:has-aria-invalid:ring-0">
         {Array.from({ length: 6 }, (_, index) => (
           <InputOTPSlot key={index} index={index} aria-invalid={invalid} className="rounded-lg border" />
         ))}
