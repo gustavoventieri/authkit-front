@@ -19,8 +19,8 @@ function greeting(name: string) {
 }
 
 /**
- * Tela inicial no estilo de console: uma fileira de blocos, um por plataforma, percorrida com as setas.
- * O bloco selecionado cresce e o destaque abaixo troca para ele; Enter (ou o botão) abre em outra aba.
+ * Tela inicial no estilo de console: as plataformas numa coluna (desktop) ou fileira (celular), percorridas
+ * com as setas. A selecionada ganha destaque e o painel ao lado troca para ela; Enter (ou o botão) abre em outra aba.
  */
 export function PlatformHub() {
   const { user } = useCurrentUser();
@@ -60,13 +60,17 @@ function EmptyHub() {
   );
 }
 
+/**
+ * Desktop (lg+): coluna vertical de plataformas à esquerda (↑/↓) e o destaque grande à direita.
+ * Celular/tablet: fileira horizontal (←/→) com o destaque embaixo. As quatro setas funcionam nos dois.
+ */
 function PlatformCarousel({ links }: { links: HubLink[] }) {
   const [selected, setSelected] = useState(0);
   const tiles = useRef<(HTMLButtonElement | null)[]>([]);
   const current = links[Math.min(selected, links.length - 1)];
   const url = safeUrl(current.url);
 
-  // Já entra com o primeiro bloco focado: as setas funcionam sem clicar antes
+  // Já entra com a primeira plataforma focada: as setas funcionam sem clicar antes
   useEffect(() => {
     tiles.current[0]?.focus({ preventScroll: true });
   }, []);
@@ -80,7 +84,14 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    const moves: Record<string, number> = { ArrowRight: selected + 1, ArrowLeft: selected - 1, Home: 0, End: links.length - 1 };
+    const moves: Record<string, number> = {
+      ArrowDown: selected + 1,
+      ArrowRight: selected + 1,
+      ArrowUp: selected - 1,
+      ArrowLeft: selected - 1,
+      Home: 0,
+      End: links.length - 1,
+    };
     if (event.key in moves) {
       event.preventDefault();
       select(moves[event.key]);
@@ -91,15 +102,20 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-16">
       <ul
         aria-label="Platforms"
-        className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-4 [scrollbar-width:none] sm:gap-5 [&::-webkit-scrollbar]:hidden"
+        className={cn(
+          "-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-4 [scrollbar-width:none] sm:gap-5 [&::-webkit-scrollbar]:hidden",
+          // Coluna no desktop: rola na vertical dentro da altura da tela
+          "lg:mx-0 lg:max-h-[calc(100dvh-15rem)] lg:snap-y lg:flex-col lg:gap-1.5 lg:overflow-x-visible lg:overflow-y-auto lg:px-0 lg:py-1",
+        )}
       >
         {links.map((link, index) => {
           const active = index === selected;
+          const host = safeUrl(link.url)?.host;
           return (
-            <li key={link.id} className="snap-center">
+            <li key={link.id} className="snap-center lg:snap-start">
               <button
                 ref={(element) => {
                   tiles.current[index] = element;
@@ -114,26 +130,36 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
                   const target = safeUrl(link.url);
                   if (target) openInNewTab(target);
                 }}
-                className="group flex w-28 flex-col items-center gap-3 rounded-2xl outline-none sm:w-32"
+                className={cn(
+                  "group flex w-28 flex-col items-center gap-3 rounded-2xl outline-none transition-colors sm:w-32",
+                  "lg:w-full lg:flex-row lg:gap-4 lg:p-2 lg:text-left",
+                  active ? "lg:bg-muted" : "lg:hover:bg-muted/50",
+                  // Foco: na linha inteira na coluna (desktop); só no bloco na fileira (celular)
+                  "lg:focus-visible:ring-3 lg:focus-visible:ring-ring/50",
+                )}
               >
                 <span
                   className={cn(
-                    "flex size-24 items-center justify-center rounded-2xl border text-2xl font-semibold tracking-tight transition-all duration-300 sm:size-28 motion-reduce:transition-none",
+                    "flex size-24 shrink-0 items-center justify-center rounded-2xl border text-2xl font-semibold tracking-tight transition-all duration-300 sm:size-28 motion-reduce:transition-none",
+                    "lg:size-14 lg:rounded-xl lg:text-lg",
+                    "group-focus-visible:ring-3 group-focus-visible:ring-ring/50 lg:group-focus-visible:ring-0",
                     active
-                      ? "scale-110 border-link bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+                      ? "scale-110 border-link bg-primary text-primary-foreground shadow-lg shadow-primary/30 lg:scale-100"
                       : "border-border bg-card text-muted-foreground group-hover:border-link/50 group-hover:text-foreground",
-                    "group-focus-visible:ring-3 group-focus-visible:ring-ring/50",
                   )}
                 >
                   {initials(link.name)}
                 </span>
-                <span
-                  className={cn(
-                    "max-w-full truncate text-sm transition-colors",
-                    active ? "font-medium text-foreground" : "text-muted-foreground",
-                  )}
-                >
-                  {link.name}
+                <span className="flex min-w-0 max-w-full flex-col items-center lg:items-start">
+                  <span
+                    className={cn(
+                      "max-w-full truncate text-sm transition-colors lg:text-base",
+                      active ? "font-medium text-foreground" : "text-muted-foreground",
+                    )}
+                  >
+                    {link.name}
+                  </span>
+                  {host && <span className="hidden max-w-full truncate text-xs text-muted-foreground lg:block">{host}</span>}
                 </span>
               </button>
             </li>
@@ -145,12 +171,12 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
       <section
         key={current.id}
         aria-live="polite"
-        className="flex max-w-2xl flex-col gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300"
+        className="flex max-w-3xl flex-col gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 lg:sticky lg:top-10 lg:pt-4"
       >
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">{current.name}</h1>
-        {url && <p className="text-sm text-muted-foreground">{url.host}</p>}
-        {current.description && <p className="leading-relaxed text-muted-foreground">{current.description}</p>}
-        <div className="mt-3 flex flex-wrap items-center gap-4">
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">{current.name}</h1>
+        {url && <p className="text-sm text-muted-foreground lg:text-base">{url.host}</p>}
+        {current.description && <p className="text-lg leading-relaxed text-muted-foreground">{current.description}</p>}
+        <div className="mt-4 flex flex-wrap items-center gap-4">
           {url ? (
             <a href={url.href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg" })}>
               Open {current.name}
@@ -160,7 +186,13 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
             <p className="text-sm text-muted-foreground">This platform has no valid address. Ask an administrator to fix it.</p>
           )}
           <p className="hidden text-xs text-muted-foreground sm:block">
-            <Kbd>←</Kbd> <Kbd>→</Kbd> to browse · <Kbd>Enter</Kbd> to open
+            <span className="lg:hidden">
+              <Kbd>←</Kbd> <Kbd>→</Kbd>
+            </span>
+            <span className="hidden lg:inline">
+              <Kbd>↑</Kbd> <Kbd>↓</Kbd>
+            </span>{" "}
+            to browse · <Kbd>Enter</Kbd> to open
           </p>
         </div>
       </section>
