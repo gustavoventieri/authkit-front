@@ -1,7 +1,6 @@
 import { z } from "zod";
 import {
   emailSchema,
-  nameSchema,
   otpSchema,
   passwordSchema,
   recoveryCodeSchema,
@@ -18,17 +17,7 @@ export const signInSchema = z.object({
 });
 export type SignInValues = z.infer<typeof signInSchema>;
 
-export const signUpSchema = z
-  .object({
-    name: nameSchema,
-    email: emailSchema,
-    password: passwordSchema,
-    confirmPassword: z.string().min(1, "Confirm your password."),
-  })
-  .refine((values) => values.password === values.confirmPassword, PASSWORDS_DONT_MATCH);
-export type SignUpValues = z.infer<typeof signUpSchema>;
-
-/** Código de 6 dígitos: verificação de e-mail, MFA e redefinição de senha. */
+/** Código de 6 dígitos: MFA e redefinição de senha. */
 export const codeSchema = z.object({ code: otpSchema });
 export type CodeValues = z.infer<typeof codeSchema>;
 

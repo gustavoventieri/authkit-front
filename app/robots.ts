@@ -10,7 +10,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: [routes.signIn, routes.signUp, routes.forgotPassword, ...publicRoutes],
+      allow: [routes.signIn, routes.forgotPassword, ...publicRoutes],
       disallow: "/",
     },
     sitemap: `${env.NEXT_PUBLIC_SITE_URL}/sitemap.xml`,

@@ -11,7 +11,8 @@ export const appConfig = {
 export const routes = {
   home: "/",
   signIn: "/sign-in",
-  signUp: "/sign-up",
+  /** Troca obrigatória da senha temporária, logo depois do MFA. */
+  setPassword: "/set-password",
   forgotPassword: "/forgot-password",
   terms: "/terms",
   privacy: "/privacy",
@@ -25,7 +26,7 @@ export const routes = {
 } as const;
 
 /** Rotas de quem ainda não entrou: com sessão, o usuário é mandado para a home. */
-export const guestRoutes: readonly string[] = [routes.signIn, routes.signUp, routes.forgotPassword];
+export const guestRoutes: readonly string[] = [routes.signIn, routes.forgotPassword];
 
 /**
  * O navegador chama a API por aqui, no mesmo domínio do front; o proxy.ts repassa no servidor para API_URL
@@ -39,7 +40,6 @@ export const publicRoutes: readonly string[] = [routes.terms, routes.privacy];
 /** sessionStorage dos fluxos de várias etapas (sobrevivem ao refresh da aba); o logout limpa todos. */
 export const FLOW_STORAGE_KEYS = {
   signIn: "olimpo.flow.sign-in",
-  signUp: "olimpo.flow.sign-up",
   forgotPassword: "olimpo.flow.forgot-password",
 } as const;
 
