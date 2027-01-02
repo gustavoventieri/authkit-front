@@ -28,6 +28,8 @@ type ConfirmDestructiveActionProps = {
   /** Confirmação reforçada: o botão só libera depois de digitar essa frase (ações que afetam muita coisa). */
   confirmPhrase?: string;
   className?: string;
+  /** Só o ícone no botão (o texto vira aria-label e dica ao passar o mouse). */
+  iconOnly?: boolean;
   /** O diálogo fica aberto até a ação terminar; em caso de erro ele continua aberto. */
   onConfirm: () => Promise<unknown> | void;
 };
@@ -42,6 +44,7 @@ export function ConfirmDestructiveAction({
   size,
   confirmPhrase,
   className,
+  iconOnly = false,
   onConfirm,
 }: ConfirmDestructiveActionProps) {
   const [open, setOpen] = useState(false);
@@ -69,9 +72,19 @@ export function ConfirmDestructiveAction({
         setTyped("");
       }}
     >
-      <AlertDialogTrigger render={<Button variant="destructive" size={size} className={className} />}>
+      <AlertDialogTrigger
+        render={
+          <Button
+            variant="destructive"
+            size={iconOnly ? "icon-sm" : size}
+            className={className}
+            aria-label={iconOnly ? label : undefined}
+            title={iconOnly ? label : undefined}
+          />
+        }
+      >
         <Icon aria-hidden="true" />
-        {label}
+        {!iconOnly && label}
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

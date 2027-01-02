@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ExternalLink, KeyRound, LayoutGrid, Pencil, Plus, ShieldCheck } from "lucide-react";
+import { ExternalLink, KeyRound, LayoutGrid, LockKeyhole, Pencil, Plus, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { roles as builtInRoles } from "@/config/app";
@@ -106,39 +107,19 @@ export function LinksAdmin() {
 
 function LinkRow({ link, onEdit, onDelete }: { link: AdminLink; onEdit: () => void; onDelete: () => Promise<void> }) {
   const url = safeUrl(link.url);
-  const adminsOnly = link.roles.length === 0 && link.permissions.length === 0;
 
   return (
-    <li className={cn("flex flex-wrap items-center gap-4 rounded-xl border bg-card p-4", !link.active && "opacity-70")}>
+    <li className={cn("flex items-center gap-4 rounded-xl border bg-card p-4", !link.active && "opacity-70")}>
       <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border bg-muted font-semibold text-muted-foreground">
         {initials(link.name)}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {/* Duas linhas: nome com quem vê o link, e o endereço embaixo */}
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex min-w-0 items-center gap-2">
           <span className="truncate font-medium">{link.name}</span>
           {!link.active && (
             <Badge variant="outline" className="shrink-0">
               Off
             </Badge>
-          )}
-          {adminsOnly ? (
-            <Badge variant="outline">Admins only</Badge>
-          ) : (
-            <>
-              {link.roles.map((role) => (
-                <Badge key={`r-${role}`} variant="secondary" className="gap-1 font-mono">
-                  <ShieldCheck aria-hidden="true" />
-                  {role}
-                </Badge>
-              ))}
-              {link.permissions.map((permission) => (
-                <Badge key={`p-${permission}`} variant="outline" className="gap-1 font-mono">
-                  <KeyRound aria-hidden="true" />
-                  {permission}
-                </Badge>
-              ))}
-            </>
           )}
         </div>
         {url ? (
@@ -155,20 +136,71 @@ function LinkRow({ link, onEdit, onDelete }: { link: AdminLink; onEdit: () => vo
           <span className="text-sm text-muted-foreground">Invalid address</span>
         )}
       </div>
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" onClick={onEdit}>
+      <div className="flex shrink-0 items-center gap-1">
+        <AccessPopover link={link} />
+        <Button variant="ghost" size="icon-sm" aria-label={`Edit ${link.name}`} title="Edit" onClick={onEdit}>
           <Pencil aria-hidden="true" />
-          Edit
         </Button>
         <ConfirmDestructiveAction
-          label="Delete"
+          label={`Delete ${link.name}`}
           title={`Delete ${link.name}?`}
           description="It disappears from the hub for everyone. To hide it for a while, turn it off instead."
-          size="sm"
+          confirmLabel="Delete"
+          iconOnly
           onConfirm={onDelete}
         />
       </div>
     </li>
+  );
+}
+
+/** Cadeado: quem vê o link (papéis e permissões), sem ocupar espaço na lista. */
+function AccessPopover({ link }: { link: AdminLink }) {
+  const adminsOnly = link.roles.length === 0 && link.permissions.length === 0;
+
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={<Button variant="ghost" size="icon-sm" aria-label={`Who sees ${link.name}`} title="Who sees it" />}
+        className="data-popup-open:bg-muted"
+      >
+        <LockKeyhole aria-hidden="true" />
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-72">
+        <PopoverHeader>
+          <PopoverTitle>Who sees {link.name}</PopoverTitle>
+          <PopoverDescription>
+            {adminsOnly ? "No roles or permissions: only admins see it." : "Anyone with one of these, plus admins."}
+          </PopoverDescription>
+        </PopoverHeader>
+        {!adminsOnly && (
+          <div className="flex flex-col gap-3">
+            <AccessGroup icon={ShieldCheck} title="Roles" items={link.roles} />
+            <AccessGroup icon={KeyRound} title="Permissions" items={link.permissions} />
+          </div>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+function AccessGroup({ icon: Icon, title, items }: { icon: typeof ShieldCheck; title: string; items: string[] }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{title}</span>
+      {items.length === 0 ? (
+        <span className="text-sm text-muted-foreground">None</span>
+      ) : (
+        <div className="flex flex-wrap gap-1.5">
+          {items.map((item) => (
+            <Badge key={item} variant="outline" className="gap-1 font-mono">
+              <Icon aria-hidden="true" />
+              {item}
+            </Badge>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

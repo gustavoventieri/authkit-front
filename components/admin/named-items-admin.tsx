@@ -110,16 +110,22 @@ export function NamedItemsAdmin(props: NamedItemsAdminProps) {
                   )}
                 </div>
                 {!item.system && (
-                  <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="sm" onClick={() => setDialog({ item })}>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={`Rename ${item.name}`}
+                      title="Rename"
+                      onClick={() => setDialog({ item })}
+                    >
                       <Pencil aria-hidden="true" />
-                      Rename
                     </Button>
                     <ConfirmDestructiveAction
-                      label="Delete"
+                      label={`Delete ${item.name}`}
                       title={`Delete ${item.name}?`}
                       description={deleteDescription(item)}
-                      size="sm"
+                      confirmLabel="Delete"
+                      iconOnly
                       onConfirm={() => onDelete(item)}
                     />
                   </div>
