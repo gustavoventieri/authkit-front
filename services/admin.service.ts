@@ -1,5 +1,5 @@
 import { apiRequest } from "@/lib/api-client";
-import type { AdminLink, AdminPermission, AdminRole, AdminUser, LinkInput, MfaResetResult, Page } from "@/types";
+import type { AdminLink, AdminPermission, AdminRole, AdminUser, CreatedUser, LinkInput, MfaResetResult, Page } from "@/types";
 
 const auth = { auth: true } as const;
 const id = (value: string | number) => encodeURIComponent(String(value));
@@ -11,6 +11,11 @@ export const adminService = {
     if (search) params.set("search", search);
     return (await apiRequest<Page<AdminUser>>(`/admin/users?${params}`, auth)).data;
   },
+  createUser: async (input: { name: string; email: string; role: string }) =>
+    (await apiRequest<CreatedUser>("/admin/users", { ...auth, method: "POST", body: input })).data,
+  resetPassword: async (userId: string) =>
+    (await apiRequest<{ temporaryPassword: string }>(`/admin/users/${id(userId)}/password/reset`, { ...auth, method: "POST" })).data
+      .temporaryPassword,
   assignRole: (userId: string, role: string) =>
     apiRequest<string>(`/admin/users/${id(userId)}/role`, { ...auth, method: "PUT", body: { role } }),
   resetMfa: async (userId: string, reason: string) =>

@@ -18,7 +18,15 @@ export type AdminUser = {
   verified: boolean;
   active: boolean;
   mfaStatus: MfaStatus;
+  /** Ainda com a senha temporária (criada ou redefinida por um admin). */
+  mustChangePassword: boolean;
   createdAt: string;
+};
+
+/** Conta criada pelo admin: a senha temporária só vem nesta resposta. */
+export type CreatedUser = {
+  user: AdminUser;
+  temporaryPassword: string;
 };
 
 export type AdminRole = {

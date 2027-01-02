@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { NO_EMOJI, noEmoji } from "@/schemas/fields";
+import { emailSchema, NO_EMOJI, nameSchema, noEmoji } from "@/schemas/fields";
 
 /**
  * Espelham os RequestValidator e os domínios da API (RoleDomain, PermissionDomain, LinkDomain,
@@ -77,3 +77,12 @@ export const mfaResetSchema = z.object({
     .min(10, "Explain in at least 10 characters.")
     .max(500, "Reason must have at most 500 characters."),
 });
+
+/** Conta nova criada pelo admin (CreateUserRequestValidator): a senha é gerada pela API. */
+export const createUserSchema = z.object({
+  name: nameSchema,
+  email: emailSchema,
+  role: z.string().min(1, "Choose a role."),
+});
+
+export type CreateUserValues = z.infer<typeof createUserSchema>;

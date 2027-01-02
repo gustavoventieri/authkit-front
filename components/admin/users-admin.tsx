@@ -1,16 +1,19 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { KeyRound, Plus, ShieldOff, UserCog, X } from "lucide-react";
+import { KeyRound, Plus, ShieldOff, UserCog, UserPlus, X } from "lucide-react";
 import { useDeferredValue, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { ADMIN_PAGE_SIZE, ListToolbar } from "@/components/admin/list-controls";
 import { AccessExplainer } from "@/components/admin/access-explainer";
 import { EmptyList, ListSkeleton, LoadError } from "@/components/admin/named-items-admin";
 import { AsideCard, SectionWithAside } from "@/components/settings/section-aside";
 import { SectionHeader } from "@/components/settings/section-placeholder";
+import { TemporaryPassword } from "@/components/admin/temporary-password";
+import { ConfirmDestructiveAction } from "@/components/shared/confirm-destructive-action";
 import { FormAlert } from "@/components/shared/form-alert";
+import { SubmitButton } from "@/components/shared/submit-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,6 +25,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Spinner } from "@/components/ui/spinner";
@@ -29,18 +33,21 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   useAdminUsers,
   useAssignRole,
+  useCreateUser,
   useGrantPermission,
   usePermissions,
   useResetMfa,
+  useResetPassword,
   useRevokePermission,
   useRoles,
   useUserPermissions,
 } from "@/hooks/admin/use-admin";
+import { isApiError } from "@/lib/api-error";
 import { getErrorMessage } from "@/lib/api-messages";
 import { initials } from "@/lib/links";
-import { mfaResetSchema } from "@/schemas/admin";
+import { createUserSchema, mfaResetSchema, type CreateUserValues } from "@/schemas/admin";
 import { useCurrentUser } from "@/providers/auth-provider";
-import type { AdminUser } from "@/types";
+import type { AdminUser, CreatedUser } from "@/types";
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
 
@@ -50,6 +57,7 @@ export function UsersAdmin() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState<number>(ADMIN_PAGE_SIZE);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
   // A busca só vai para a API quando o React sobra tempo: digitar rápido não dispara uma requisição por letra
   const query = useDeferredValue(search.trim());
   const users = useAdminUsers(query, page, pageSize);
@@ -63,18 +71,29 @@ export function UsersAdmin() {
       aside={
         <>
           <AsideCard icon={UserCog} title="Manage someone">
-            <p>Open Manage on a person to change their role, grant or remove permissions, or reset two-factor.</p>
-            <p>You can&apos;t change your own role or reset your own two-factor. Ask another admin.</p>
+            <p>
+              Open Manage on a person to change their role, grant or remove permissions, or reset their password or
+              two-factor.
+            </p>
+            <p>You can&apos;t do that to your own account. Ask another admin.</p>
+          </AsideCard>
+          <AsideCard icon={UserPlus} title="New accounts">
+            <p>
+              There&apos;s no public sign-up. Create the account here and send the temporary password privately. On the
+              first sign-in they set up two-factor and then choose their own password.
+            </p>
           </AsideCard>
           <AccessExplainer />
         </>
       }
     >
     <section className="flex flex-col gap-4 sm:gap-6">
-      <SectionHeader
-        title="Users"
-        description="Find people, change their role and permissions, and reset two-factor authentication."
-      />
+      <SectionHeader title="Users" description="Create accounts, change roles and permissions, and reset access.">
+        <Button onClick={() => setCreating(true)} className="hidden sm:inline-flex">
+          <Plus aria-hidden="true" />
+          New user
+        </Button>
+      </SectionHeader>
 
       <ListToolbar
         search={search}
@@ -84,6 +103,12 @@ export function UsersAdmin() {
         }}
         searchLabel="Search users"
         searchPlaceholder="Search by name or email"
+        action={
+          <Button onClick={() => setCreating(true)} aria-label="New user">
+            <Plus aria-hidden="true" />
+            New
+          </Button>
+        }
         pager={{
           page,
           pageSize,
@@ -121,6 +146,7 @@ export function UsersAdmin() {
         </SheetContent>
       </Sheet>
     </section>
+      <CreateUserDialog open={creating} onOpenChange={setCreating} />
     </SectionWithAside>
   );
 }
@@ -155,6 +181,7 @@ function UserBadges({ user }: { user: AdminUser }) {
       </Badge>
       {user.mfaStatus !== "ENABLED" && <Badge variant="outline">2FA not set up</Badge>}
       {!user.verified && <Badge variant="outline">Email not verified</Badge>}
+      {user.mustChangePassword && <Badge variant="outline">Temporary password</Badge>}
       {!user.active && <Badge variant="destructive">Inactive</Badge>}
     </div>
   );
@@ -181,6 +208,7 @@ function ManageUser({ user, isMe }: { user: AdminUser; isMe: boolean }) {
       <div className="flex flex-col divide-y px-4">
         <RoleSection user={user} isMe={isMe} />
         <PermissionsSection user={user} />
+        <PasswordSection user={user} isMe={isMe} />
         <MfaSection user={user} isMe={isMe} />
       </div>
     </>
@@ -416,5 +444,172 @@ function ResetMfaDialog({ user, open, onOpenChange }: { user: AdminUser; open: b
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function CreateUserDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const create = useCreateUser();
+
+  return (
+    <Dialog open={open} onOpenChange={(next) => !create.isPending && onOpenChange(next)}>
+      <DialogContent>
+        {/* key: cada abertura começa do zero (sem a senha da conta anterior) */}
+        {open && <CreateUserForm key={String(open)} onDone={() => onOpenChange(false)} />}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CreateUserForm({ onDone }: { onDone: () => void }) {
+  const create = useCreateUser();
+  const roles = useRoles();
+  const [created, setCreated] = useState<CreatedUser | null>(null);
+  const form = useForm<CreateUserValues>({
+    resolver: zodResolver(createUserSchema),
+    defaultValues: { name: "", email: "", role: "USER" },
+  });
+  const { errors } = form.formState;
+
+  function onSubmit(values: CreateUserValues) {
+    create.mutate(values, {
+      onSuccess: (result) => {
+        setCreated(result);
+        toast.success(`Account created for ${result.user.name}.`);
+      },
+      onError: (error) => {
+        if (isApiError(error, 400) && error.message === "Email already registered") {
+          form.setError("email", { message: "There's already an account with this email." }, { shouldFocus: true });
+        }
+      },
+    });
+  }
+
+  if (created) {
+    return (
+      <div className="flex flex-col gap-4">
+        <DialogHeader>
+          <DialogTitle>Account created</DialogTitle>
+          <DialogDescription>
+            {created.user.name} can sign in with this temporary password.
+          </DialogDescription>
+        </DialogHeader>
+        <TemporaryPassword password={created.temporaryPassword} email={created.user.email} />
+        <DialogFooter>
+          <Button onClick={onDone}>Done</Button>
+        </DialogFooter>
+      </div>
+    );
+  }
+
+  const apiError = create.error && !errors.email ? getErrorMessage(create.error) : null;
+
+  return (
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+      <DialogHeader>
+        <DialogTitle>New user</DialogTitle>
+        <DialogDescription>We&apos;ll generate a temporary password for you to send them.</DialogDescription>
+      </DialogHeader>
+      <FormAlert message={apiError} />
+      <Field data-invalid={!!errors.name}>
+        <FieldLabel htmlFor="new-user-name">Name</FieldLabel>
+        <Input id="new-user-name" autoComplete="off" maxLength={100} aria-invalid={!!errors.name} {...form.register("name")} />
+        <FieldError errors={[errors.name]} />
+      </Field>
+      <Field data-invalid={!!errors.email}>
+        <FieldLabel htmlFor="new-user-email">Email</FieldLabel>
+        <Input
+          id="new-user-email"
+          type="email"
+          autoComplete="off"
+          spellCheck={false}
+          maxLength={255}
+          aria-invalid={!!errors.email}
+          {...form.register("email")}
+        />
+        <FieldError errors={[errors.email]} />
+      </Field>
+      <Controller
+        control={form.control}
+        name="role"
+        render={({ field }) => (
+          <Field data-invalid={!!errors.role}>
+            <FieldLabel id="new-user-role-label">Role</FieldLabel>
+            <Select value={field.value} onValueChange={(value) => value && field.onChange(value)} disabled={roles.isPending}>
+              <SelectTrigger aria-labelledby="new-user-role-label" className="w-full font-mono data-[size=default]:h-9">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {(roles.data ?? [{ id: 0, name: "USER", system: true }]).map((role) => (
+                  <SelectItem key={role.id} value={role.name} className="font-mono">
+                    {role.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <FieldError errors={[errors.role]} />
+          </Field>
+        )}
+      />
+      <DialogFooter>
+        <Button type="button" variant="outline" onClick={onDone} disabled={create.isPending}>
+          Cancel
+        </Button>
+        <SubmitButton pending={create.isPending} className="w-full sm:w-auto">
+          Create account
+        </SubmitButton>
+      </DialogFooter>
+    </form>
+  );
+}
+
+function PasswordSection({ user, isMe }: { user: AdminUser; isMe: boolean }) {
+  const reset = useResetPassword();
+  const [temporaryPassword, setTemporaryPassword] = useState<string | null>(null);
+
+  async function onReset() {
+    try {
+      setTemporaryPassword(await reset.mutateAsync(user.id));
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+      throw error;
+    }
+  }
+
+  return (
+    <PanelSection
+      title="Password"
+      description={
+        isMe
+          ? "Change your own password in Settings → Password."
+          : user.mustChangePassword
+            ? "They still have a temporary password and will choose their own on the next sign-in."
+            : "If they forgot it, set a temporary one. Two-factor stays as it is."
+      }
+    >
+      {!isMe && (
+        <>
+          <ConfirmDestructiveAction
+            label="Reset password"
+            title={`Reset ${user.name}'s password?`}
+            description="They're signed out everywhere and get a new temporary password, which you send them. Their two-factor stays the same."
+            icon={KeyRound}
+            className="w-fit"
+            onConfirm={onReset}
+          />
+          <Dialog open={temporaryPassword !== null} onOpenChange={(open) => !open && setTemporaryPassword(null)}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>New temporary password</DialogTitle>
+                <DialogDescription>{user.name} was signed out and can sign in with this password.</DialogDescription>
+              </DialogHeader>
+              {temporaryPassword && <TemporaryPassword password={temporaryPassword} email={user.email} />}
+              <DialogFooter>
+                <Button onClick={() => setTemporaryPassword(null)}>Done</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </>
+      )}
+    </PanelSection>
   );
 }
