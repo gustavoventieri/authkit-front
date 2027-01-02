@@ -1,20 +1,17 @@
 "use client";
 
-import { LogOut, Settings } from "lucide-react";
+import { Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { UserMenu } from "@/components/layout/user-menu";
+import { buttonVariants } from "@/components/ui/button";
 import { routes } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/providers/auth-provider";
-import { SigningOutOverlay } from "@/components/layout/signing-out-overlay";
-import { Spinner } from "@/components/ui/spinner";
-import { useLogout } from "@/hooks/auth/use-logout";
 
 export function AppHeader() {
-  const logout = useLogout();
   const { isAdmin } = useCurrentUser();
   const pathname = usePathname();
   const inAdmin = pathname === routes.admin || pathname.startsWith(`${routes.admin}/`);
@@ -43,14 +40,9 @@ export function AppHeader() {
             </Link>
           )}
           <ThemeToggle />
-          <Button variant="outline" size="sm" onClick={() => logout.mutate()} disabled={logout.isPending} aria-busy={logout.isPending}>
-            {logout.isPending ? <Spinner aria-hidden="true" /> : <LogOut aria-hidden="true" />}
-            Sign out
-          </Button>
+          <UserMenu />
         </nav>
       </div>
-      {/* Continua na tela depois do sucesso, até a página de login carregar */}
-      {(logout.isPending || logout.isSuccess) && <SigningOutOverlay />}
     </header>
   );
 }
