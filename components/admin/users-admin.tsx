@@ -116,7 +116,7 @@ export function UsersAdmin() {
       )}
 
       <Sheet open={selected !== null} onOpenChange={(open) => !open && setSelectedId(null)}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+        <SheetContent className="overflow-y-auto data-[side=right]:w-full data-[side=right]:sm:max-w-md">
           {selected && <ManageUser key={selected.id} user={selected} isMe={selected.id === me.id} />}
         </SheetContent>
       </Sheet>
@@ -218,7 +218,7 @@ function RoleSection({ user, isMe }: { user: AdminUser; isMe: boolean }) {
     <PanelSection title="Role" description={isMe ? "You can't change your own role. Ask another admin." : "Links shared with this role show up for them."}>
       <div className="flex gap-2">
         <Select value={role} onValueChange={(value) => value && setRole(value)} disabled={isMe || roles.isPending}>
-          <SelectTrigger aria-label="Role" className="h-9 flex-1 font-mono">
+          <SelectTrigger aria-label="Role" className="min-w-0 flex-1 font-mono data-[size=default]:h-9">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -230,7 +230,7 @@ function RoleSection({ user, isMe }: { user: AdminUser; isMe: boolean }) {
           </SelectContent>
         </Select>
         {!isMe && (
-          <Button variant="outline" className="h-9" onClick={save} disabled={role === user.role || assign.isPending}>
+          <Button variant="outline" className="h-9 shrink-0" onClick={save} disabled={role === user.role || assign.isPending}>
             {assign.isPending && <Spinner aria-hidden="true" />}
             Change
           </Button>
@@ -307,7 +307,7 @@ function PermissionsSection({ user }: { user: AdminUser }) {
       {all.data && available.length > 0 && (
         <div className="flex gap-2">
           <Select value={choice} onValueChange={(value) => setChoice(value)}>
-            <SelectTrigger aria-label="Permission to grant" className="h-9 flex-1 font-mono">
+            <SelectTrigger aria-label="Permission to grant" className="min-w-0 flex-1 font-mono data-[size=default]:h-9">
               <SelectValue placeholder="Choose a permission" />
             </SelectTrigger>
             <SelectContent>
@@ -318,7 +318,7 @@ function PermissionsSection({ user }: { user: AdminUser }) {
               ))}
             </SelectContent>
           </Select>
-          <Button variant="outline" className="h-9" onClick={onGrant} disabled={!choice || grant.isPending}>
+          <Button variant="outline" className="h-9 shrink-0" onClick={onGrant} disabled={!choice || grant.isPending}>
             {grant.isPending ? <Spinner aria-hidden="true" /> : <Plus aria-hidden="true" />}
             Grant
           </Button>
