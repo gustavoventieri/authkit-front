@@ -5,7 +5,7 @@ export type LegalSection = { title: string; content: ReactNode };
 
 export function LegalDocument({ title, intro, sections }: { title: string; intro: ReactNode; sections: LegalSection[] }) {
   return (
-    <article className="flex flex-col gap-8">
+    <article className="flex flex-col gap-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
         <p className="text-sm text-muted-foreground">Last updated: {appConfig.legalUpdatedAt}</p>

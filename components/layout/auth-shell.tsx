@@ -52,7 +52,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
 
       <header
         className={cn(
-          "relative flex items-center justify-between px-4 pt-6 sm:px-8 lg:items-start lg:self-start lg:px-10 lg:pt-10 xl:px-14",
+          "relative flex items-center justify-between px-4 pt-6 sm:px-8 lg:items-start lg:self-start lg:px-10 lg:pt-8 xl:px-14",
           !focused && "lg:col-start-1 lg:row-start-1",
         )}
       >

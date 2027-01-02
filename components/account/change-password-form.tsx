@@ -2,15 +2,17 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { CircleCheck } from "lucide-react";
+import { CircleCheck, LogOut, Sparkles } from "lucide-react";
+import type { ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { PasswordInput } from "@/components/auth/password-input";
 import { PasswordRequirements } from "@/components/auth/password-requirements";
+import { AsideCard, SectionWithAside } from "@/components/settings/section-aside";
 import { SectionHeader } from "@/components/settings/section-placeholder";
 import { FormAlert } from "@/components/shared/form-alert";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { routes } from "@/config/app";
 import { MAX_PASSWORD_LENGTH } from "@/data/password-rules";
 import { useChangePassword } from "@/hooks/auth/use-password-reset";
@@ -23,6 +25,38 @@ const WRONG_CURRENT = "Current password is incorrect";
 const SAME_PASSWORD = "New password must be different from the current one";
 
 const DESCRIPTION = "Change your password. Every device, this one included, will need to sign in again.";
+
+const PASSWORD_ASIDE = (
+  <>
+    <AsideCard icon={LogOut} title="What happens next">
+      <ul className="flex list-disc flex-col gap-1.5 pl-4">
+        <li>Every device is signed out, this one included.</li>
+        <li>You sign in again with the new password.</li>
+        <li>We email you that the password was changed.</li>
+      </ul>
+    </AsideCard>
+    <AsideCard icon={Sparkles} title="A strong password">
+      <ul className="flex list-disc flex-col gap-1.5 pl-4">
+        <li>Longer is stronger: aim for 16 characters or more.</li>
+        <li>A few unrelated words with a number and a symbol are easy to remember.</li>
+        <li>Don&apos;t reuse a password from another service.</li>
+      </ul>
+    </AsideCard>
+  </>
+);
+
+/** Linha de configuração: título e explicação à esquerda, campos numa coluna estreita à direita (empilha no celular). */
+function FormRow({ title, description, children }: { title: string; description: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid gap-4 py-6 md:grid-cols-[minmax(0,16rem)_minmax(0,24rem)] md:gap-10">
+      <div className="flex flex-col gap-1">
+        <h3 className="font-medium">{title}</h3>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      <div className="flex flex-col gap-5">{children}</div>
+    </div>
+  );
+}
 
 export function ChangePasswordForm() {
   const change = useChangePassword();
@@ -53,25 +87,27 @@ export function ChangePasswordForm() {
 
   if (change.isSuccess) {
     return (
-      <section className="flex max-w-xl flex-col gap-6">
+      <SectionWithAside aside={PASSWORD_ASIDE}>
+<section className="flex flex-col gap-6">
         <SectionHeader title="Password" description={DESCRIPTION} />
-        <div className="flex flex-col items-start gap-4 rounded-xl border bg-card p-6">
-          <CircleCheck aria-hidden="true" className="size-8 text-success" />
-          <div className="flex flex-col gap-1">
-            <p className="font-medium">Password changed</p>
-            <p className="text-sm text-muted-foreground">Every device was signed out. Sign in again with your new password.</p>
-          </div>
-          <Button
-            onClick={() => {
-              clearFlowStorage();
-              // Carregamento completo: a sessão acabou e nenhuma tela guardada deve voltar
-              window.location.replace(routes.signIn);
-            }}
-          >
-            Sign in
-          </Button>
+        <div className="flex flex-col items-start gap-4 border-t py-6">
+            <CircleCheck aria-hidden="true" className="size-8 text-success" />
+            <div className="flex flex-col gap-1">
+              <p className="font-medium">Password changed</p>
+              <p className="text-sm text-muted-foreground">Every device was signed out. Sign in again with your new password.</p>
+            </div>
+            <Button
+              onClick={() => {
+                clearFlowStorage();
+                // Carregamento completo: a sessão acabou e nenhuma tela guardada deve voltar
+                window.location.replace(routes.signIn);
+              }}
+            >
+              Sign in
+            </Button>
         </div>
       </section>
+</SectionWithAside>
     );
   }
 
@@ -81,13 +117,20 @@ export function ChangePasswordForm() {
       : null;
 
   return (
-    <section className="flex max-w-xl flex-col gap-6">
+    <SectionWithAside aside={PASSWORD_ASIDE}>
+<section className="flex flex-col gap-6">
       <SectionHeader title="Password" description={DESCRIPTION} />
-      <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="rounded-xl border bg-card p-6">
-        <FieldGroup>
-          <FormAlert message={apiError} />
+      <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col divide-y border-t">
+        {apiError && (
+          <div className="py-6">
+            <FormAlert message={apiError} />
+          </div>
+        )}
+        <FormRow title="Current password" description="Confirm it's you with the password you use today.">
           <Field data-invalid={!!errors.currentPassword}>
-            <FieldLabel htmlFor="current-password">Current password</FieldLabel>
+            <FieldLabel htmlFor="current-password" className="sr-only">
+              Current password
+            </FieldLabel>
             <PasswordInput
               id="current-password"
               autoComplete="current-password"
@@ -97,6 +140,11 @@ export function ChangePasswordForm() {
             />
             <FieldError id="current-password-error" errors={[errors.currentPassword]} />
           </Field>
+        </FormRow>
+        <FormRow
+          title="New password"
+          description="Pick one you don't use anywhere else, then type it again to confirm."
+        >
           <Field data-invalid={!!errors.newPassword}>
             <FieldLabel htmlFor="new-password">New password</FieldLabel>
             <PasswordInput
@@ -122,11 +170,15 @@ export function ChangePasswordForm() {
             />
             <FieldError id="confirm-new-password-error" errors={[errors.confirmPassword]} />
           </Field>
-          <SubmitButton pending={change.isPending} pendingLabel="Changing password…">
+        </FormRow>
+        <div className="py-6 md:grid md:grid-cols-[minmax(0,16rem)_minmax(0,24rem)] md:gap-10">
+          
+          <SubmitButton pending={change.isPending} pendingLabel="Changing password…" className="w-full md:col-start-2 md:justify-self-start sm:w-auto">
             Change password
           </SubmitButton>
-        </FieldGroup>
+        </div>
       </form>
     </section>
+</SectionWithAside>
   );
 }

@@ -1,4 +1,6 @@
 import { HubSkeleton } from "@/components/hub/hub-skeleton";
+import { PAGE_GUTTER } from "@/components/layout/page-gutter";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Cabeçalho e tela inicial (hub) enquanto o usuário carrega: mesmo formato, sem salto ao terminar. */
@@ -6,8 +8,8 @@ export function AppSkeleton() {
   return (
     <output className="block" aria-live="polite">
       <span className="sr-only">Loading your account…</span>
-      <div className="border-b border-border/60">
-        <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-8 lg:px-10 xl:px-14">
+      <div className="border-b bg-card">
+        <div className={cn("flex h-16 w-full items-center justify-between gap-4", PAGE_GUTTER)}>
           {/* Espaço do logo (ainda sem imagem) */}
           <div className="h-10 w-32" />
           <div className="flex items-center gap-2">
@@ -16,8 +18,7 @@ export function AppSkeleton() {
           </div>
         </div>
       </div>
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-10">
-        <Skeleton className="h-4 w-40" />
+      <div className={cn("w-full py-6 sm:py-8", PAGE_GUTTER)}>
         <HubSkeleton />
       </div>
     </output>

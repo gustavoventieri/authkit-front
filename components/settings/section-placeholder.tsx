@@ -9,7 +9,7 @@ export function SectionPlaceholder({ href }: { href: string }) {
   return (
     <section className="flex flex-col gap-6">
       <SectionHeader title={section.title} description={section.description} />
-      <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed p-8">
+      <div className="flex flex-col items-start gap-3 rounded-xl border border-dashed p-6">
         <span className="flex size-10 items-center justify-center rounded-lg bg-muted text-link">
           <Icon aria-hidden="true" className="size-5" />
         </span>

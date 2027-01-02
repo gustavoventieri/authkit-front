@@ -12,7 +12,7 @@ import { appConfig, routes } from "@/config/app";
  */
 export default function LegalLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="relative flex h-dvh items-center justify-center p-3 sm:p-6 md:p-8">
+    <div className="relative flex h-dvh items-center justify-center p-3 sm:p-6">
       {/* Sem receber cliques, para não cobrir a barra de rolagem da folha */}
       <AuthPatternArcs className="pointer-events-none fixed inset-0 size-full opacity-20 dark:opacity-30" />
       <div className="relative flex size-full max-w-3xl flex-col overflow-hidden rounded-2xl border bg-card shadow-lg">
@@ -28,7 +28,7 @@ export default function LegalLayout({ children }: LayoutProps<"/">) {
           <Logo />
           <ThemeToggle className="justify-self-end" />
         </header>
-        <div className="flex flex-1 flex-col gap-10 overflow-y-auto px-4 py-8 sm:px-10">
+        <div className="flex flex-1 flex-col gap-8 overflow-y-auto px-4 py-6 sm:px-8">
           <main className="flex flex-col">{children}</main>
           <footer className="border-t pt-6 text-center text-xs text-muted-foreground">
             © {appConfig.copyrightYear} {appConfig.copyrightHolder}. All rights reserved.

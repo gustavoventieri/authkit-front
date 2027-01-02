@@ -9,7 +9,7 @@ const highlights = [
 export function AuthBrandPanel({ className }: { className?: string }) {
   return (
     <aside className={className}>
-      <div className="flex max-w-md flex-col gap-12">
+      <div className="flex max-w-md flex-col gap-8">
         <div className="flex flex-col gap-3">
           <h2 className="text-3xl leading-tight font-semibold tracking-tight text-balance xl:text-4xl">
             All your platforms, one place to start.
