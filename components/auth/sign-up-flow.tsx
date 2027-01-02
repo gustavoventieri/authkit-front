@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AuthCard } from "@/components/auth/auth-card";
 import { MfaSetupStep } from "@/components/auth/mfa-setup-step";
 import { RecoveryCodesStep } from "@/components/auth/recovery-codes-step";
@@ -31,6 +32,7 @@ function isValid(step: Step) {
 export function SignUpFlow() {
   const [step, setStep] = usePersistedStep<Step>(FLOW_STORAGE_KEYS.signUp, { name: "form" }, { toStored, isValid });
   const completeSignIn = useCompleteSignIn();
+  const router = useRouter();
 
   switch (step.name) {
     case "verify-email":
@@ -44,7 +46,17 @@ export function SignUpFlow() {
         />
       );
     case "mfa-setup":
-      return <MfaSetupStep challenge={step.challenge} onCompleted={(codes) => setStep({ name: "recovery-codes", codes })} />;
+      return (
+        <MfaSetupStep
+          challenge={step.challenge}
+          onCompleted={(codes) => setStep({ name: "recovery-codes", codes })}
+          // A conta já existe e está verificada: o caminho agora é o login
+          onExpired={() => {
+            setStep({ name: "form" });
+            router.replace(routes.signIn);
+          }}
+        />
+      );
     case "recovery-codes":
       return <RecoveryCodesStep codes={step.codes} onContinue={() => completeSignIn()} />;
     default:

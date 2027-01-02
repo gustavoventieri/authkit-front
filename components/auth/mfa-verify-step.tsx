@@ -11,17 +11,26 @@ import { SubmitButton } from "@/components/shared/submit-button";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useChallengeExpiry } from "@/hooks/auth/use-challenge-expiry";
 import { useRecoveryCodeSignIn, useVerifyTotp } from "@/hooks/auth/use-mfa";
 import { getErrorMessage } from "@/lib/api-messages";
 import { recoveryCodeFormSchema } from "@/schemas/auth";
 import type { MfaChallenge } from "@/types";
 
 
-export function MfaVerifyStep({ challenge, onVerified }: { challenge: MfaChallenge; onVerified: () => void }) {
+type MfaVerifyStepProps = {
+  challenge: MfaChallenge;
+  onVerified: () => void;
+  /** O desafio deixou de valer: volta ao início do login. */
+  onExpired: () => void;
+};
+
+export function MfaVerifyStep({ challenge, onVerified, onExpired }: MfaVerifyStepProps) {
   useFocusedAuthLayout();
   const [useRecovery, setUseRecovery] = useState(false);
   const verify = useVerifyTotp();
   const recovery = useRecoveryCodeSignIn();
+  useChallengeExpiry([verify.error, recovery.error], onExpired);
   const form = useForm({ resolver: zodResolver(recoveryCodeFormSchema), defaultValues: { recoveryCode: "" } });
 
   if (useRecovery) {

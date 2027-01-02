@@ -7,6 +7,7 @@ import { CodeForm } from "@/components/auth/code-form";
 import { FormAlert } from "@/components/shared/form-alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { appConfig } from "@/config/app";
+import { useChallengeExpiry } from "@/hooks/auth/use-challenge-expiry";
 import { useConfirmTotpSetup, useSetupTotp } from "@/hooks/auth/use-mfa";
 import { getErrorMessage } from "@/lib/api-messages";
 import type { MfaChallenge } from "@/types";
@@ -14,6 +15,8 @@ import type { MfaChallenge } from "@/types";
 type MfaSetupStepProps = {
   challenge: MfaChallenge;
   onCompleted: (recoveryCodes: string[]) => void;
+  /** O desafio deixou de valer: volta ao início do login. */
+  onExpired: () => void;
 };
 
 const SETUP_DESCRIPTION =
@@ -56,9 +59,10 @@ function SetupSkeleton() {
   );
 }
 
-export function MfaSetupStep({ challenge, onCompleted }: MfaSetupStepProps) {
+export function MfaSetupStep({ challenge, onCompleted, onExpired }: MfaSetupStepProps) {
   const setup = useSetupTotp();
   const confirm = useConfirmTotpSetup();
+  useChallengeExpiry([setup.error, confirm.error], onExpired);
   const requested = useRef(false);
 
   // Sem código de e-mail exigido, o segredo é gerado na hora. O ref evita duas chamadas no
