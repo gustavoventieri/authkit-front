@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { PasswordInput } from "@/components/auth/password-input";
 import { FormAlert } from "@/components/shared/form-alert";
 import { SubmitButton } from "@/components/shared/submit-button";
@@ -13,15 +12,8 @@ import { routes } from "@/config/app";
 import { useSignIn } from "@/hooks/auth/use-sign-in";
 import { isApiError } from "@/lib/api-error";
 import { getErrorMessage } from "@/lib/api-messages";
-import { emailSchema, signInPasswordSchema } from "@/lib/validation";
+import { signInSchema, type SignInValues } from "@/schemas/auth";
 import type { MfaChallenge } from "@/types";
-
-const schema = z.object({
-  email: emailSchema,
-  password: signInPasswordSchema,
-});
-
-type SignInValues = z.infer<typeof schema>;
 
 const INVALID_CREDENTIALS = "Invalid email or password.";
 const NOT_VERIFIED = "Email not verified yet";
@@ -42,7 +34,7 @@ function signInErrorMessage(error: unknown): string {
 
 export function SignInForm({ onChallenge, onEmailNotVerified }: SignInFormProps) {
   const signIn = useSignIn();
-  const form = useForm<SignInValues>({ resolver: zodResolver(schema), defaultValues: { email: "", password: "" } });
+  const form = useForm<SignInValues>({ resolver: zodResolver(signInSchema), defaultValues: { email: "", password: "" } });
   const { errors } = form.formState;
 
   function onSubmit(values: SignInValues) {

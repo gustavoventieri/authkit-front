@@ -5,7 +5,6 @@ import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { z } from "zod";
 import { AuthCard } from "@/components/auth/auth-card";
 import { CodeForm } from "@/components/auth/code-form";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -23,19 +22,7 @@ import { usePersistedStep } from "@/hooks/ui/use-persisted-step";
 import { isApiError } from "@/lib/api-error";
 import { getErrorMessage } from "@/lib/api-messages";
 import { MAX_PASSWORD_LENGTH } from "@/data/password-rules";
-import { emailSchema, passwordSchema } from "@/lib/validation";
-
-const requestSchema = z.object({ email: emailSchema });
-
-const resetSchema = z
-  .object({
-    newPassword: passwordSchema,
-    confirmPassword: z.string().min(1, "Confirm your new password."),
-  })
-  .refine((values) => values.newPassword === values.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords don't match.",
-  });
+import { forgotPasswordSchema, resetPasswordSchema } from "@/schemas/auth";
 
 type Step =
   | { name: "request" }
@@ -51,7 +38,7 @@ const backToSignIn = (
 
 function RequestStep({ onRequested }: { onRequested: (email: string) => void }) {
   const forgot = useForgotPassword();
-  const form = useForm({ resolver: zodResolver(requestSchema), defaultValues: { email: "" } });
+  const form = useForm({ resolver: zodResolver(forgotPasswordSchema), defaultValues: { email: "" } });
   const error = form.formState.errors.email;
 
   return (
@@ -135,7 +122,7 @@ function CodeStep({ email, onVerified }: { email: string; onVerified: (code: str
 
 function PasswordStep({ email, code, onReset, onBack }: { email: string; code: string; onReset: () => void; onBack: () => void }) {
   const reset = useResetPassword();
-  const form = useForm({ resolver: zodResolver(resetSchema), defaultValues: { newPassword: "", confirmPassword: "" } });
+  const form = useForm({ resolver: zodResolver(resetPasswordSchema), defaultValues: { newPassword: "", confirmPassword: "" } });
   const { errors } = form.formState;
   const newPassword = useWatch({ control: form.control, name: "newPassword" });
   // O código pode expirar entre as duas etapas: nesse caso o usuário volta para pedir outro
