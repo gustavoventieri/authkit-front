@@ -80,12 +80,13 @@ export function Pager({ page, pageSize, total, onPageChange, onPageSizeChange, l
         <span aria-live="polite" className="tabular-nums">
           {from}–{to} of {total}
         </span>
-        <Button variant="outline" size="icon-sm" aria-label="Previous page" disabled={page === 0} onClick={() => onPageChange(page - 1)}>
+        <Button variant="outline" size="icon-sm" className="bg-card" aria-label="Previous page" disabled={page === 0} onClick={() => onPageChange(page - 1)}>
           <ChevronLeft aria-hidden="true" />
         </Button>
         <Button
           variant="outline"
           size="icon-sm"
+          className="bg-card"
           aria-label="Next page"
           disabled={page + 1 >= pages}
           onClick={() => onPageChange(page + 1)}

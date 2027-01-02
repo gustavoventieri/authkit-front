@@ -236,7 +236,7 @@ function AppStage({ app, onOpen }: { app: App; onOpen: () => void }) {
       // Só no desktop: no celular fica só a lista, e tocar num app já abre ele
       className="relative hidden min-w-0 flex-1 flex-col justify-between gap-10 overflow-hidden bg-hub-stage p-10 text-hub-on lg:flex lg:h-full xl:p-14"
     >
-      <TilePattern />
+      <TilePattern variant={app.id} />
 
       <div className="relative flex justify-end motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
         {emblem ? (
@@ -307,19 +307,38 @@ function AppMark({ app, className }: { app: App; className?: string }) {
   );
 }
 
-/** Quartos de círculo em ladrilhos de 256px, no tom mais escuro do palco. */
-function TilePattern() {
+/**
+ * Figuras do fundo do palco: ladrilhos de 256px no tom mais escuro. Cada app tem o seu (sempre o mesmo para
+ * ele), então trocar de app também troca as figuras.
+ */
+const TILES = [
+  // Quartos de círculo
+  "M0 0H128A128 128 0 0 1 0 128ZM256 0V128A128 128 0 0 1 128 0ZM128 128H256A128 128 0 0 1 128 256ZM0 256V128A128 128 0 0 1 128 256Z",
+  // Meias-luas
+  "M0 128A128 128 0 0 1 256 128ZM0 256A64 64 0 0 1 128 256ZM128 256A64 64 0 0 1 256 256Z",
+  // Losangos
+  "M128 0L256 128L128 256L0 128ZM128 64L64 128L128 192L192 128Z",
+  // Círculos
+  "M16 64a48 48 0 1 0 96 0a48 48 0 1 0-96 0ZM144 192a48 48 0 1 0 96 0a48 48 0 1 0-96 0ZM160 64a16 16 0 1 0 32 0a16 16 0 1 0-32 0ZM32 192a16 16 0 1 0 32 0a16 16 0 1 0-32 0Z",
+  // Triângulos
+  "M0 0H256L0 256ZM256 128V256H128Z",
+  // Arcos
+  "M32 256V160A96 96 0 0 1 224 160V256H176V160A48 48 0 0 0 80 160V256Z",
+  // Ondas
+  "M0 0A128 128 0 0 1 128 128H0ZM128 128A128 128 0 0 1 256 256H128ZM256 0V128A128 128 0 0 1 128 0Z",
+];
+
+function TilePattern({ variant }: { variant: number }) {
+  const index = ((variant % TILES.length) + TILES.length) % TILES.length;
+  const id = `hub-stage-tiles-${index}`;
   return (
-    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full text-hub-tile">
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full text-hub-tile motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-500">
       <defs>
-        <pattern id="hub-stage-tiles" width="256" height="256" patternUnits="userSpaceOnUse">
-          <path
-            fill="currentColor"
-            d="M0 0H128A128 128 0 0 1 0 128ZM256 0V128A128 128 0 0 1 128 0ZM128 128H256A128 128 0 0 1 128 256ZM0 256V128A128 128 0 0 1 128 256Z"
-          />
+        <pattern id={id} width="256" height="256" patternUnits="userSpaceOnUse">
+          <path fill="currentColor" fillRule="evenodd" d={TILES[index]} />
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill="url(#hub-stage-tiles)" />
+      <rect width="100%" height="100%" fill={`url(#${id})`} />
     </svg>
   );
 }
