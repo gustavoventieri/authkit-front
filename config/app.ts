@@ -15,6 +15,11 @@ export const routes = {
   forgotPassword: "/forgot-password",
   terms: "/terms",
   privacy: "/privacy",
+  admin: "/admin",
+  adminUsers: "/admin/users",
+  adminLinks: "/admin/links",
+  adminRoles: "/admin/roles",
+  adminPermissions: "/admin/permissions",
 } as const;
 
 /** Rotas de quem ainda não entrou: com sessão, o usuário é mandado para a home. */
