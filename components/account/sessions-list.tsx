@@ -12,6 +12,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { routes } from "@/config/app";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRevokeSessions, useSessions } from "@/hooks/account/use-sessions";
+import { useLogout } from "@/hooks/auth/use-logout";
+import { SigningOutOverlay } from "@/components/layout/signing-out-overlay";
 import { getErrorMessage } from "@/lib/api-messages";
 import { describeDevice } from "@/lib/user-agent";
 import type { Session } from "@/types";
@@ -23,6 +25,7 @@ const formatDate = (value: string) => dateFormat.format(new Date(value));
 export function SessionsList() {
   const sessions = useSessions();
   const revoke = useRevokeSessions();
+  const logout = useLogout();
 
   async function signOut(ids: string[], message: string) {
     try {
@@ -34,7 +37,20 @@ export function SessionsList() {
     }
   }
 
-  const others = sessions.data?.filter((session) => !session.current) ?? [];
+  // Esta sessão sempre no topo; as outras seguem a ordem da API (mais recentes primeiro)
+  const ordered = (sessions.data ?? []).toSorted((a, b) => Number(b.current) - Number(a.current));
+  const others = ordered.filter((session) => !session.current);
+
+  /** Encerra as outras sessões e por último esta, que leva para o login. */
+  async function signOutEverywhere() {
+    try {
+      if (others.length > 0) await revoke.mutateAsync(others.map((session) => session.sessionId));
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+      throw error;
+    }
+    await logout.mutateAsync();
+  }
 
   const count = sessions.data?.length ?? 0;
 
@@ -66,18 +82,15 @@ export function SessionsList() {
           title="Sessions"
           description="Devices signed in to your account. Sign out of the ones you don't recognize."
         >
-          {others.length > 1 && (
+          {sessions.data && (
             <ConfirmDestructiveAction
-              label="Sign out of other devices"
-              title="Sign out of every other device?"
-              description={`${others.length} devices will need to sign in again. This device stays signed in.`}
+              label="Sign out of all devices"
+              title="Sign out of every device?"
+              description={`${count === 1 ? "This device" : `All ${count} devices, this one included,`} will need to sign in again.`}
+              confirmLabel="Sign out everywhere"
+              confirmPhrase="sign out"
               icon={LogOut}
-              onConfirm={() =>
-                signOut(
-                  others.map((session) => session.sessionId),
-                  "Signed out of the other devices.",
-                )
-              }
+              onConfirm={signOutEverywhere}
             />
           )}
         </SectionHeader>
@@ -94,7 +107,7 @@ export function SessionsList() {
           </div>
         ) : (
           <ul className="flex flex-col gap-3">
-            {sessions.data.map((session) => (
+            {ordered.map((session) => (
               <SessionItem
                 key={session.sessionId}
                 session={session}
@@ -104,6 +117,7 @@ export function SessionsList() {
           </ul>
         )}
       </section>
+      {(logout.isPending || logout.isSuccess) && <SigningOutOverlay />}
     </SectionWithAside>
   );
 }
@@ -123,8 +137,13 @@ function SessionItem({ session, onSignOut }: { session: Session; onSignOut: () =
           <span className="truncate font-medium">{device.label}</span>
           {session.current && <Badge className="shrink-0 bg-link/15 text-link">This device</Badge>}
         </div>
-        <span className="text-sm text-muted-foreground">
-          <span className="font-mono text-xs">{session.ip}</span> · Signed in {formatDate(session.createdAt)}
+        {/* IPv6 é longo: quebra em qualquer ponto em vez de passar por cima do botão */}
+        <span className="flex flex-col text-sm text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-1">
+          <span className="font-mono text-xs leading-5 break-all">{session.ip}</span>
+          <span className="hidden sm:inline" aria-hidden="true">
+            ·
+          </span>
+          <span>Signed in {formatDate(session.createdAt)}</span>
         </span>
       </div>
       {!session.current && (
@@ -134,6 +153,7 @@ function SessionItem({ session, onSignOut }: { session: Session; onSignOut: () =
           description="That device will need to sign in again."
           icon={LogOut}
           size="sm"
+          className="w-full sm:w-auto"
           onConfirm={onSignOut}
         />
       )}

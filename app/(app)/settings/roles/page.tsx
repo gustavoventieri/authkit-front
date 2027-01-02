@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { SectionPlaceholder } from "@/components/settings/section-placeholder";
-import { routes } from "@/config/app";
+import { RolesAdmin } from "@/components/admin/roles-admin";
 
 export const metadata: Metadata = { title: "Roles · Settings" };
 
@@ -8,5 +7,5 @@ export const metadata: Metadata = { title: "Roles · Settings" };
 export const instant = false;
 
 export default function RolesSettingsPage() {
-  return <SectionPlaceholder href={routes.settingsRoles} />;
+  return <RolesAdmin />;
 }

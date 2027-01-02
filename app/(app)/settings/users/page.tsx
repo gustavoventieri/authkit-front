@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { SectionPlaceholder } from "@/components/settings/section-placeholder";
-import { routes } from "@/config/app";
+import { UsersAdmin } from "@/components/admin/users-admin";
 
 export const metadata: Metadata = { title: "Users · Settings" };
 
@@ -8,5 +7,5 @@ export const metadata: Metadata = { title: "Users · Settings" };
 export const instant = false;
 
 export default function UsersSettingsPage() {
-  return <SectionPlaceholder href={routes.settingsUsers} />;
+  return <UsersAdmin />;
 }

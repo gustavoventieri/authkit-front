@@ -2,8 +2,8 @@ import { z } from "zod";
 import { hasLineBreak, meetsPasswordPolicy } from "@/data/password-rules";
 import { containsEmoji } from "@/lib/emoji";
 
-const NO_EMOJI = "Emoji are not allowed.";
-const noEmoji = (value: string) => !containsEmoji(value);
+export const NO_EMOJI = "Emoji are not allowed.";
+export const noEmoji = (value: string) => !containsEmoji(value);
 
 /**
  * Regras de cada campo, reaproveitadas pelos formulários em schemas/auth.ts.
