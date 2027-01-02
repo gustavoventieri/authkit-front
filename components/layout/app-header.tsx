@@ -1,33 +1,40 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { Settings } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Logo } from "@/components/brand/logo";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { Button } from "@/components/ui/button";
-import { SigningOutOverlay } from "@/components/layout/signing-out-overlay";
-import { Spinner } from "@/components/ui/spinner";
-import { useLogout } from "@/hooks/auth/use-logout";
-import { useCurrentUser } from "@/providers/auth-provider";
+import { UserMenu } from "@/components/layout/user-menu";
+import { buttonVariants } from "@/components/ui/button";
+import { routes } from "@/config/app";
+import { cn } from "@/lib/utils";
 
 export function AppHeader() {
-  const { user } = useCurrentUser();
-  const logout = useLogout();
+  const pathname = usePathname();
+  const inSettings = pathname === routes.settings || pathname.startsWith(`${routes.settings}/`);
 
   return (
-    <header className="border-b bg-card">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
+    // Sem fundo próprio (mesma cor da página) e na largura toda: logo na ponta esquerda, ações na direita,
+    // com as mesmas margens das telas de login para o logo não mudar de lugar entre as páginas
+    <header className="border-b border-border/60">
+      <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-8 lg:px-10 xl:px-14">
         <Logo />
-        <div className="flex items-center gap-2">
+        {/* Configurações (conta para todos; administração só para ADMIN), tema e menu do usuário */}
+        <nav aria-label="Account" className="flex items-center gap-2">
+          <Link
+            href={routes.settings}
+            aria-label="Settings"
+            title="Settings"
+            aria-current={inSettings ? "page" : undefined}
+            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "text-link hover:text-link", inSettings && "bg-muted")}
+          >
+            <Settings aria-hidden="true" />
+          </Link>
           <ThemeToggle />
-          <span className="hidden text-sm text-muted-foreground sm:inline">{user.name}</span>
-          <Button variant="outline" size="sm" onClick={() => logout.mutate()} disabled={logout.isPending} aria-busy={logout.isPending}>
-            {logout.isPending ? <Spinner aria-hidden="true" /> : <LogOut aria-hidden="true" />}
-            Sign out
-          </Button>
-        </div>
+          <UserMenu />
+        </nav>
       </div>
-      {/* Continua na tela depois do sucesso, até a página de login carregar */}
-      {(logout.isPending || logout.isSuccess) && <SigningOutOverlay />}
     </header>
   );
 }

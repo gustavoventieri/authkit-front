@@ -5,7 +5,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <AuthProvider>
       <AppHeader />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">{children}</main>
     </AuthProvider>
   );
 }
