@@ -3,14 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { z } from "zod";
 import { OTP_LABEL, OTP_MESSAGE, OtpField } from "@/components/auth/otp-field";
 import { FormAlert } from "@/components/shared/form-alert";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { otpSchema } from "@/lib/validation";
-
-const schema = z.object({ code: otpSchema });
+import { codeSchema } from "@/schemas/auth";
 
 type CodeFormProps = {
   id: string;
@@ -26,7 +23,7 @@ type CodeFormProps = {
 
 /** Formulário de um código de 6 dígitos (e-mail ou app autenticador). */
 export function CodeForm({ id, label, description, submitLabel, pendingLabel, pending, error, onSubmit, children }: CodeFormProps) {
-  const form = useForm({ resolver: zodResolver(schema), defaultValues: { code: "" } });
+  const form = useForm({ resolver: zodResolver(codeSchema), defaultValues: { code: "" } });
   const errorId = `${id}-error`;
   const descriptionId = `${id}-description`;
 

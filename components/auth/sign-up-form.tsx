@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useEffect } from "react";
 import { useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
 import { PasswordInput } from "@/components/auth/password-input";
 import { PasswordRequirements } from "@/components/auth/password-requirements";
 import { FormAlert } from "@/components/shared/form-alert";
@@ -16,21 +15,8 @@ import { useSignUp } from "@/hooks/auth/use-sign-up";
 import { isApiError } from "@/lib/api-error";
 import { getErrorMessage } from "@/lib/api-messages";
 import { MAX_PASSWORD_LENGTH } from "@/data/password-rules";
-import { emailSchema, nameSchema, passwordSchema } from "@/lib/validation";
+import { signUpSchema, type SignUpValues } from "@/schemas/auth";
 
-const schema = z
-  .object({
-    name: nameSchema,
-    email: emailSchema,
-    password: passwordSchema,
-    confirmPassword: z.string().min(1, "Confirm your password."),
-  })
-  .refine((values) => values.password === values.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords don't match.",
-  });
-
-export type SignUpValues = z.infer<typeof schema>;
 
 type SignUpFormProps = {
   onSignedUp: (values: SignUpValues) => void;
@@ -41,7 +27,7 @@ type SignUpFormProps = {
 export function SignUpForm({ onSignedUp, initialValues }: SignUpFormProps) {
   const signUp = useSignUp();
   const form = useForm<SignUpValues>({
-    resolver: zodResolver(schema),
+    resolver: zodResolver(signUpSchema),
     defaultValues: initialValues ?? { name: "", email: "", password: "", confirmPassword: "" },
   });
   const editingEmail = !!initialValues;

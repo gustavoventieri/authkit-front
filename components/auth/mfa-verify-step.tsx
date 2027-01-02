@@ -3,7 +3,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
 import { AuthCard } from "@/components/auth/auth-card";
 import { useFocusedAuthLayout } from "@/components/layout/auth-layout-context";
 import { CodeForm } from "@/components/auth/code-form";
@@ -14,17 +13,16 @@ import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field
 import { Input } from "@/components/ui/input";
 import { useRecoveryCodeSignIn, useVerifyTotp } from "@/hooks/auth/use-mfa";
 import { getErrorMessage } from "@/lib/api-messages";
-import { recoveryCodeSchema } from "@/lib/validation";
+import { recoveryCodeFormSchema } from "@/schemas/auth";
 import type { MfaChallenge } from "@/types";
 
-const recoverySchema = z.object({ recoveryCode: recoveryCodeSchema });
 
 export function MfaVerifyStep({ challenge, onVerified }: { challenge: MfaChallenge; onVerified: () => void }) {
   useFocusedAuthLayout();
   const [useRecovery, setUseRecovery] = useState(false);
   const verify = useVerifyTotp();
   const recovery = useRecoveryCodeSignIn();
-  const form = useForm({ resolver: zodResolver(recoverySchema), defaultValues: { recoveryCode: "" } });
+  const form = useForm({ resolver: zodResolver(recoveryCodeFormSchema), defaultValues: { recoveryCode: "" } });
 
   if (useRecovery) {
     const error = form.formState.errors.recoveryCode;

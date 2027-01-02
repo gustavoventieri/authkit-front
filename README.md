@@ -54,7 +54,8 @@ components/     auth (forms and flow steps), brand, layout, legal, shared, ui (s
 config/         app settings, routes, roles and validated env
 data/           static data (password rules)
 hooks/          TanStack Query hooks (auth) and UI hooks
-lib/            API client, errors, validation schemas, redirects
+lib/            API client, errors, redirects
+schemas/        Zod schemas and the types inferred from them: fields.ts (one rule per field, same as the API) and auth.ts (one schema per form)
 providers/      auth and theme providers
 services/       one file per API area (auth, mfa, password, session, user)
 types/          API and domain types

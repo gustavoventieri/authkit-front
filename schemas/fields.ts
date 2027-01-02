@@ -5,7 +5,10 @@ import { containsEmoji } from "@/lib/emoji";
 const NO_EMOJI = "Emoji are not allowed.";
 const noEmoji = (value: string) => !containsEmoji(value);
 
-// Mesmas regras da API (SignUp/SignIn/ResetPassword RequestValidator)
+/**
+ * Regras de cada campo, reaproveitadas pelos formulários em schemas/auth.ts.
+ * Espelham os RequestValidator da API (SignUp, SignIn, ResetPassword...): o front recusa antes o que a API recusaria.
+ */
 export const nameSchema = z
   .string()
   .refine(noEmoji, NO_EMOJI)
