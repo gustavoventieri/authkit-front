@@ -196,7 +196,7 @@ export function AppIndex({ links }: { links: HubLink[] }) {
         </div>
 
         {/* No desktop só a lista rola: a busca continua à vista */}
-        <ul ref={listRef} className="-mx-1 flex flex-col gap-1 px-1 pt-1 pb-6 lg:min-h-0 lg:scroll-py-1 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]">
+        <ul ref={listRef} className="-mx-1 flex flex-col gap-1 px-1 pt-1 pb-6 lg:min-h-0 lg:scroll-py-1 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {found.map((app) => {
             const active = app.id === current.id;
             return (
