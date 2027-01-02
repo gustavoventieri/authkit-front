@@ -5,12 +5,12 @@ import type { ReactNode } from "react";
  * Seção com painel de contexto: conteúdo numa largura de leitura e, ao lado (telas largas) ou abaixo,
  * um painel que explica a seção e sugere o próximo passo.
  */
-/** O conteúdo ocupa todo o espaço até o painel, que fica encostado na margem direita da página. */
+/** O conteúdo ocupa todo o espaço até o painel, encostado na margem direita. Abaixo de xl o painel some: empilhado, só empurraria o conteúdo. */
 export function SectionWithAside({ children, aside }: { children: ReactNode; aside: ReactNode }) {
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
       <div className="min-w-0">{children}</div>
-      <aside className="flex flex-col gap-4 xl:sticky xl:top-8">{aside}</aside>
+      <aside className="hidden flex-col gap-4 xl:sticky xl:top-8 xl:flex">{aside}</aside>
     </div>
   );
 }
