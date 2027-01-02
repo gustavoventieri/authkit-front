@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { SectionPlaceholder } from "@/components/settings/section-placeholder";
-import { routes } from "@/config/app";
+import { PermissionsAdmin } from "@/components/admin/permissions-admin";
 
 export const metadata: Metadata = { title: "Permissions · Settings" };
 
@@ -8,5 +7,5 @@ export const metadata: Metadata = { title: "Permissions · Settings" };
 export const instant = false;
 
 export default function PermissionsSettingsPage() {
-  return <SectionPlaceholder href={routes.settingsPermissions} />;
+  return <PermissionsAdmin />;
 }

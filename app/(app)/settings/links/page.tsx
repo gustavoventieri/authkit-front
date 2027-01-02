@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { SectionPlaceholder } from "@/components/settings/section-placeholder";
-import { routes } from "@/config/app";
+import { LinksAdmin } from "@/components/admin/links-admin";
 
 export const metadata: Metadata = { title: "Links · Settings" };
 
@@ -8,5 +7,5 @@ export const metadata: Metadata = { title: "Links · Settings" };
 export const instant = false;
 
 export default function LinksSettingsPage() {
-  return <SectionPlaceholder href={routes.settingsLinks} />;
+  return <LinksAdmin />;
 }

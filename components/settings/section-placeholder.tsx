@@ -21,12 +21,12 @@ export function SectionPlaceholder({ href }: { href: string }) {
 
 export function SectionHeader({ title, description, children }: { title: string; description: string; children?: React.ReactNode }) {
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="flex flex-col gap-1">
+    <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex min-w-0 flex-col gap-1">
         <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
         <p className="text-muted-foreground">{description}</p>
       </div>
-      {children}
+      {children && <div className="shrink-0">{children}</div>}
     </header>
   );
 }
