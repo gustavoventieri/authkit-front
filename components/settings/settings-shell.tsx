@@ -1,9 +1,11 @@
 "use client";
 
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { adminSectionHrefs, settingsGroups } from "@/components/settings/settings-sections";
+import { buttonVariants } from "@/components/ui/button";
 import { routes } from "@/config/app";
 import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/providers/auth-provider";
@@ -31,7 +33,16 @@ export function SettingsShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-col gap-8 md:grid md:grid-cols-[13rem_1fr] md:gap-12">
       <aside className="flex flex-col gap-5">
-        <h1 className="text-lg font-semibold tracking-tight">Settings</h1>
+        <div className="flex flex-col items-start gap-2">
+          <Link
+            href={routes.home}
+            className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-2 text-link hover:text-link")}
+          >
+            <ArrowLeft aria-hidden="true" />
+            Back to platforms
+          </Link>
+          <h1 className="text-lg font-semibold tracking-tight">Settings</h1>
+        </div>
         <nav aria-label="Settings" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
           <div className="flex gap-6 md:flex-col">
             {groups.map((group) => (
