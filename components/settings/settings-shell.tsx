@@ -72,9 +72,7 @@ export function SettingsShell({ children }: { children: ReactNode }) {
                           href={href}
                           aria-current={active ? "page" : undefined}
                           className={cn(
-                            "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors",
-                            // Barrinha vermelha na lateral do item aberto: o vermelho do menu só diz "você está aqui"
-                            "before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-link before:opacity-0 before:transition-opacity aria-[current=page]:before:opacity-100",
+                            "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors",
                             "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                             active
                               ? "bg-muted font-medium text-foreground"
