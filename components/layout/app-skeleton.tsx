@@ -1,7 +1,7 @@
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { HubSkeleton } from "@/components/hub/hub-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
-/** Cabeçalho e conteúdo da área logada enquanto o usuário carrega: mesmo formato, sem salto ao terminar. */
+/** Cabeçalho e tela inicial (hub) enquanto o usuário carrega: mesmo formato, sem salto ao terminar. */
 export function AppSkeleton() {
   return (
     <output className="block" aria-live="polite">
@@ -17,21 +17,9 @@ export function AppSkeleton() {
           </div>
         </div>
       </div>
-      <div className="mx-auto w-full max-w-5xl px-4 py-8">
-        <Card>
-          <CardHeader className="gap-2">
-            <Skeleton className="h-6 w-56" />
-            <Skeleton className="h-4 w-80 max-w-full" />
-          </CardHeader>
-          <CardContent className="grid gap-3 sm:grid-cols-[auto_1fr] sm:gap-x-6">
-            <Skeleton className="h-4 w-12" />
-            <Skeleton className="h-4 w-48" />
-            <Skeleton className="h-4 w-12" />
-            <Skeleton className="h-5 w-16" />
-            <Skeleton className="h-4 w-20" />
-            <Skeleton className="h-4 w-12" />
-          </CardContent>
-        </Card>
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 py-10">
+        <Skeleton className="h-4 w-40" />
+        <HubSkeleton />
       </div>
     </output>
   );
