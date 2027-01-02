@@ -153,7 +153,7 @@ export function AppIndex({ links }: { links: HubLink[] }) {
             spellCheck={false}
             onChange={(event) => onQueryChange(event.target.value)}
             className={cn(
-              "h-11 w-full rounded-lg border bg-transparent pr-11 pl-10 text-base text-foreground transition-[border-color,box-shadow] outline-none",
+              "h-11 w-full rounded-lg border bg-card pr-11 pl-10 text-base text-foreground transition-[border-color,box-shadow] outline-none",
               "placeholder:text-muted-foreground hover:border-hub-field focus-visible:border-link focus-visible:ring-3 focus-visible:ring-link/20",
               "[&::-webkit-search-cancel-button]:appearance-none",
             )}
