@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, LogOut, Sparkles } from "lucide-react";
+import type { ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { PasswordInput } from "@/components/auth/password-input";
 import { PasswordRequirements } from "@/components/auth/password-requirements";
@@ -11,7 +12,7 @@ import { SectionHeader } from "@/components/settings/section-placeholder";
 import { FormAlert } from "@/components/shared/form-alert";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { routes } from "@/config/app";
 import { MAX_PASSWORD_LENGTH } from "@/data/password-rules";
 import { useChangePassword } from "@/hooks/auth/use-password-reset";
@@ -44,6 +45,19 @@ const PASSWORD_ASIDE = (
   </>
 );
 
+/** Linha de configuração: título e explicação à esquerda, campos numa coluna estreita à direita (empilha no celular). */
+function FormRow({ title, description, children }: { title: string; description: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid gap-4 py-6 md:grid-cols-[minmax(0,16rem)_minmax(0,24rem)] md:gap-10">
+      <div className="flex flex-col gap-1">
+        <h3 className="font-medium">{title}</h3>
+        <p className="text-sm text-muted-foreground">{description}</p>
+      </div>
+      <div className="flex flex-col gap-5">{children}</div>
+    </div>
+  );
+}
+
 export function ChangePasswordForm() {
   const change = useChangePassword();
   const queryClient = useQueryClient();
@@ -74,9 +88,9 @@ export function ChangePasswordForm() {
   if (change.isSuccess) {
     return (
       <SectionWithAside aside={PASSWORD_ASIDE}>
-        <section className="flex flex-col gap-6">
-          <SectionHeader title="Password" description={DESCRIPTION} />
-          <div className="flex flex-col items-start gap-4 rounded-xl border bg-card p-6">
+<section className="flex flex-col gap-6">
+        <SectionHeader title="Password" description={DESCRIPTION} />
+        <div className="flex flex-col items-start gap-4 border-t py-6">
             <CircleCheck aria-hidden="true" className="size-8 text-success" />
             <div className="flex flex-col gap-1">
               <p className="font-medium">Password changed</p>
@@ -91,9 +105,9 @@ export function ChangePasswordForm() {
             >
               Sign in
             </Button>
-          </div>
-        </section>
-      </SectionWithAside>
+        </div>
+      </section>
+</SectionWithAside>
     );
   }
 
@@ -104,53 +118,67 @@ export function ChangePasswordForm() {
 
   return (
     <SectionWithAside aside={PASSWORD_ASIDE}>
-      <section className="flex flex-col gap-6">
-        <SectionHeader title="Password" description={DESCRIPTION} />
-        <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="rounded-xl border bg-card p-6">
-          <FieldGroup>
+<section className="flex flex-col gap-6">
+      <SectionHeader title="Password" description={DESCRIPTION} />
+      <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col divide-y border-t">
+        {apiError && (
+          <div className="py-6">
             <FormAlert message={apiError} />
-            <Field data-invalid={!!errors.currentPassword}>
-              <FieldLabel htmlFor="current-password">Current password</FieldLabel>
-              <PasswordInput
-                id="current-password"
-                autoComplete="current-password"
-                aria-invalid={!!errors.currentPassword}
-                aria-describedby={errors.currentPassword ? "current-password-error" : undefined}
-                {...form.register("currentPassword")}
-              />
-              <FieldError id="current-password-error" errors={[errors.currentPassword]} />
-            </Field>
-            <Field data-invalid={!!errors.newPassword}>
-              <FieldLabel htmlFor="new-password">New password</FieldLabel>
-              <PasswordInput
-                id="new-password"
-                autoComplete="new-password"
-                maxLength={MAX_PASSWORD_LENGTH}
-                aria-invalid={!!errors.newPassword}
-                aria-describedby={`new-password-requirements${errors.newPassword ? " new-password-error" : ""}`}
-                {...form.register("newPassword")}
-              />
-              <PasswordRequirements id="new-password-requirements" password={newPassword} />
-              <FieldError id="new-password-error" errors={[errors.newPassword]} />
-            </Field>
-            <Field data-invalid={!!errors.confirmPassword}>
-              <FieldLabel htmlFor="confirm-new-password">Confirm new password</FieldLabel>
-              <PasswordInput
-                id="confirm-new-password"
-                autoComplete="new-password"
-                maxLength={MAX_PASSWORD_LENGTH}
-                aria-invalid={!!errors.confirmPassword}
-                aria-describedby={errors.confirmPassword ? "confirm-new-password-error" : undefined}
-                {...form.register("confirmPassword")}
-              />
-              <FieldError id="confirm-new-password-error" errors={[errors.confirmPassword]} />
-            </Field>
-            <SubmitButton pending={change.isPending} pendingLabel="Changing password…">
-              Change password
-            </SubmitButton>
-          </FieldGroup>
-        </form>
-      </section>
-    </SectionWithAside>
+          </div>
+        )}
+        <FormRow title="Current password" description="Confirm it's you with the password you use today.">
+          <Field data-invalid={!!errors.currentPassword}>
+            <FieldLabel htmlFor="current-password" className="sr-only">
+              Current password
+            </FieldLabel>
+            <PasswordInput
+              id="current-password"
+              autoComplete="current-password"
+              aria-invalid={!!errors.currentPassword}
+              aria-describedby={errors.currentPassword ? "current-password-error" : undefined}
+              {...form.register("currentPassword")}
+            />
+            <FieldError id="current-password-error" errors={[errors.currentPassword]} />
+          </Field>
+        </FormRow>
+        <FormRow
+          title="New password"
+          description="Pick one you don't use anywhere else, then type it again to confirm."
+        >
+          <Field data-invalid={!!errors.newPassword}>
+            <FieldLabel htmlFor="new-password">New password</FieldLabel>
+            <PasswordInput
+              id="new-password"
+              autoComplete="new-password"
+              maxLength={MAX_PASSWORD_LENGTH}
+              aria-invalid={!!errors.newPassword}
+              aria-describedby={`new-password-requirements${errors.newPassword ? " new-password-error" : ""}`}
+              {...form.register("newPassword")}
+            />
+            <PasswordRequirements id="new-password-requirements" password={newPassword} />
+            <FieldError id="new-password-error" errors={[errors.newPassword]} />
+          </Field>
+          <Field data-invalid={!!errors.confirmPassword}>
+            <FieldLabel htmlFor="confirm-new-password">Confirm new password</FieldLabel>
+            <PasswordInput
+              id="confirm-new-password"
+              autoComplete="new-password"
+              maxLength={MAX_PASSWORD_LENGTH}
+              aria-invalid={!!errors.confirmPassword}
+              aria-describedby={errors.confirmPassword ? "confirm-new-password-error" : undefined}
+              {...form.register("confirmPassword")}
+            />
+            <FieldError id="confirm-new-password-error" errors={[errors.confirmPassword]} />
+          </Field>
+        </FormRow>
+        <div className="py-6 md:grid md:grid-cols-[minmax(0,16rem)_minmax(0,24rem)] md:gap-10">
+          
+          <SubmitButton pending={change.isPending} pendingLabel="Changing password…" className="w-full md:col-start-2 md:justify-self-start sm:w-auto">
+            Change password
+          </SubmitButton>
+        </div>
+      </form>
+    </section>
+</SectionWithAside>
   );
 }
