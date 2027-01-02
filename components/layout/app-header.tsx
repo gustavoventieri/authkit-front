@@ -9,12 +9,10 @@ import { UserMenu } from "@/components/layout/user-menu";
 import { buttonVariants } from "@/components/ui/button";
 import { routes } from "@/config/app";
 import { cn } from "@/lib/utils";
-import { useCurrentUser } from "@/providers/auth-provider";
 
 export function AppHeader() {
-  const { isAdmin } = useCurrentUser();
   const pathname = usePathname();
-  const inAdmin = pathname === routes.admin || pathname.startsWith(`${routes.admin}/`);
+  const inSettings = pathname === routes.settings || pathname.startsWith(`${routes.settings}/`);
 
   return (
     // Sem fundo próprio (mesma cor da página) e na largura toda: logo na ponta esquerda, ações na direita,
@@ -22,23 +20,17 @@ export function AppHeader() {
     <header className="border-b border-border/60">
       <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-8 lg:px-10 xl:px-14">
         <Logo />
-        {/* Ações da conta; a engrenagem (administração) só aparece para ADMIN */}
+        {/* Configurações (conta para todos; administração só para ADMIN), tema e menu do usuário */}
         <nav aria-label="Account" className="flex items-center gap-2">
-          {isAdmin && (
-            <Link
-              href={routes.admin}
-              aria-label="Administration"
-              title="Administration"
-              aria-current={inAdmin ? "page" : undefined}
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "icon" }),
-                "text-link hover:text-link",
-                inAdmin && "bg-muted",
-              )}
-            >
-              <Settings aria-hidden="true" />
-            </Link>
-          )}
+          <Link
+            href={routes.settings}
+            aria-label="Settings"
+            title="Settings"
+            aria-current={inSettings ? "page" : undefined}
+            className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "text-link hover:text-link", inSettings && "bg-muted")}
+          >
+            <Settings aria-hidden="true" />
+          </Link>
           <ThemeToggle />
           <UserMenu />
         </nav>

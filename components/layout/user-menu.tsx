@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, MonitorSmartphone } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
@@ -21,7 +21,7 @@ import { initials } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/providers/auth-provider";
 
-/** Avatar com as iniciais; abre um menu com a conta, as sessões e o Sign out. */
+/** Avatar com as iniciais; abre um menu com a conta, as configurações e o Sign out. */
 export function UserMenu() {
   const { user } = useCurrentUser();
   const logout = useLogout();
@@ -55,9 +55,9 @@ export function UserMenu() {
             </DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem render={<Link href={routes.accountSessions} />} className="gap-2 px-2 py-1.5">
-            <MonitorSmartphone aria-hidden="true" />
-            Sessions
+          <DropdownMenuItem render={<Link href={routes.settings} />} className="gap-2 px-2 py-1.5">
+            <Settings aria-hidden="true" />
+            Settings
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem

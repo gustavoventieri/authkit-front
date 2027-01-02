@@ -14,3 +14,7 @@ export function useVerifyResetCode() {
 export function useResetPassword() {
   return useMutation({ mutationFn: passwordService.resetPassword });
 }
+
+export function useChangePassword() {
+  return useMutation({ mutationFn: passwordService.changePassword });
+}

@@ -48,9 +48,10 @@ Open http://localhost:3000.
 ## Structure
 
 ```
-app/            routes: (auth) sign-in, sign-up, forgot-password · (app) signed-in area · (legal) terms, privacy
+app/            routes: (auth) sign-in, sign-up, forgot-password · (app) hub and settings (account for everyone,
+                administration for admins) · (legal) terms, privacy
                 plus icons, manifest, robots.txt and sitemap.xml
-components/     auth (forms and flow steps), brand, layout, legal, shared, ui (shadcn)
+components/     account, auth (forms and flow steps), brand, hub, layout, legal, settings, shared, ui (shadcn)
 config/         app settings, routes, roles and validated env
 data/           static data (password rules)
 hooks/          TanStack Query hooks (auth) and UI hooks

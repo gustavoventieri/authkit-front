@@ -2,6 +2,7 @@
 
 import { LogOut, Monitor, RotateCw, Smartphone } from "lucide-react";
 import { toast } from "sonner";
+import { SectionHeader } from "@/components/settings/section-placeholder";
 import { ConfirmDestructiveAction } from "@/components/shared/confirm-destructive-action";
 import { FormAlert } from "@/components/shared/form-alert";
 import { Badge } from "@/components/ui/badge";
@@ -35,11 +36,10 @@ export function SessionsList() {
 
   return (
     <section className="flex max-w-3xl flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Sessions</h1>
-          <p className="text-muted-foreground">Devices signed in to your account. Sign out of the ones you don&apos;t recognize.</p>
-        </div>
+      <SectionHeader
+        title="Sessions"
+        description="Devices signed in to your account. Sign out of the ones you don't recognize."
+      >
         {others.length > 1 && (
           <ConfirmDestructiveAction
             label="Sign out of other devices"
@@ -49,7 +49,7 @@ export function SessionsList() {
             onConfirm={() => signOut(others.map((session) => session.sessionId), "Signed out of the other devices.")}
           />
         )}
-      </header>
+      </SectionHeader>
 
       {sessions.isPending ? (
         <SessionsSkeleton />

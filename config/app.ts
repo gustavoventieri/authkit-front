@@ -15,12 +15,13 @@ export const routes = {
   forgotPassword: "/forgot-password",
   terms: "/terms",
   privacy: "/privacy",
-  accountSessions: "/account/sessions",
-  admin: "/admin",
-  adminUsers: "/admin/users",
-  adminLinks: "/admin/links",
-  adminRoles: "/admin/roles",
-  adminPermissions: "/admin/permissions",
+  settings: "/settings",
+  settingsSessions: "/settings/sessions",
+  settingsPassword: "/settings/password",
+  settingsUsers: "/settings/users",
+  settingsLinks: "/settings/links",
+  settingsRoles: "/settings/roles",
+  settingsPermissions: "/settings/permissions",
 } as const;
 
 /** Rotas de quem ainda não entrou: com sessão, o usuário é mandado para a home. */
