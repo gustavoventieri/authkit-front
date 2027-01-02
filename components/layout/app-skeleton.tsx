@@ -18,7 +18,7 @@ export function AppSkeleton() {
           </div>
         </div>
       </div>
-      <div className={cn("w-full py-8", PAGE_GUTTER)}>
+      <div className={cn("w-full py-6 sm:py-8", PAGE_GUTTER)}>
         <HubSkeleton />
       </div>
     </output>
