@@ -62,7 +62,7 @@ export function SettingsShell({ children }: { children: ReactNode }) {
           <div className="flex flex-col gap-6">
             {groups.map((group) => (
               <div key={group.title} className="flex flex-col gap-1.5">
-                <h2 className="px-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">{group.title}</h2>
+                <h2 className="px-3 text-xs font-semibold tracking-wider text-foreground/60 uppercase">{group.title}</h2>
                 <ul className="flex flex-col gap-1">
                   {group.sections.map(({ href, title, icon: Icon }) => {
                     const active = isUnder(pathname, href);
@@ -72,7 +72,9 @@ export function SettingsShell({ children }: { children: ReactNode }) {
                           href={href}
                           aria-current={active ? "page" : undefined}
                           className={cn(
-                            "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors",
+                            "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm whitespace-nowrap transition-colors",
+                            // Barrinha vermelha na lateral do item aberto: o vermelho do menu só diz "você está aqui"
+                            "before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-link before:opacity-0 before:transition-opacity aria-[current=page]:before:opacity-100",
                             "focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
                             active
                               ? "bg-muted font-medium text-foreground"
@@ -121,7 +123,7 @@ function MobileSectionPicker({ groups, pathname }: { groups: typeof settingsGrou
         {groups.map((group, index) => (
           <DropdownMenuGroup key={group.title}>
             {index > 0 && <DropdownMenuSeparator />}
-            <DropdownMenuLabel className="px-2 pt-2 text-xs tracking-wide uppercase">{group.title}</DropdownMenuLabel>
+            <DropdownMenuLabel className="px-2 pt-2 text-xs font-semibold tracking-wider text-foreground/60 uppercase">{group.title}</DropdownMenuLabel>
             {group.sections.map(({ href, title, icon: Icon }) => {
               const active = href === current.href;
               return (
