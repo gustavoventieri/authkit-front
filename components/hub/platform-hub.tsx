@@ -107,8 +107,9 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
         aria-label="Platforms"
         className={cn(
           "-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-4 [scrollbar-width:none] sm:gap-5 [&::-webkit-scrollbar]:hidden",
-          // Coluna no desktop: rola na vertical dentro da altura da tela
-          "lg:mx-0 lg:max-h-[calc(100dvh-15rem)] lg:snap-y lg:flex-col lg:gap-1.5 lg:overflow-x-visible lg:overflow-y-auto lg:px-0 lg:py-1",
+          // Coluna no desktop: rola na vertical dentro da altura da tela. O p-1 dá espaço para o anel de foco
+          // (a rolagem corta o que passa da borda) e o -mx-1 mantém o alinhamento com o logo
+          "lg:-mx-1 lg:max-h-[calc(100dvh-15rem)] lg:snap-y lg:flex-col lg:gap-1.5 lg:overflow-x-visible lg:overflow-y-auto lg:p-1",
         )}
       >
         {links.map((link, index) => {
