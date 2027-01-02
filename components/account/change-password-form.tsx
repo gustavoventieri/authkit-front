@@ -73,8 +73,8 @@ export function ChangePasswordForm() {
 
   if (change.isSuccess) {
     return (
-      <SectionWithAside aside={PASSWORD_ASIDE} width="narrow">
-        <section className="flex max-w-xl flex-col gap-6">
+      <SectionWithAside aside={PASSWORD_ASIDE}>
+        <section className="flex flex-col gap-6">
           <SectionHeader title="Password" description={DESCRIPTION} />
           <div className="flex flex-col items-start gap-4 rounded-xl border bg-card p-6">
             <CircleCheck aria-hidden="true" className="size-8 text-success" />
@@ -103,8 +103,8 @@ export function ChangePasswordForm() {
       : null;
 
   return (
-    <SectionWithAside aside={PASSWORD_ASIDE} width="narrow">
-      <section className="flex max-w-xl flex-col gap-6">
+    <SectionWithAside aside={PASSWORD_ASIDE}>
+      <section className="flex flex-col gap-6">
         <SectionHeader title="Password" description={DESCRIPTION} />
         <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="rounded-xl border bg-card p-6">
           <FieldGroup>
