@@ -56,9 +56,21 @@ export function SignInFlow() {
         />
       );
     case "mfa-verify":
-      return <MfaVerifyStep challenge={step.challenge} onVerified={() => completeSignIn(destination())} />;
+      return (
+        <MfaVerifyStep
+          challenge={step.challenge}
+          onVerified={() => completeSignIn(destination())}
+          onExpired={() => setStep({ name: "credentials" })}
+        />
+      );
     case "mfa-setup":
-      return <MfaSetupStep challenge={step.challenge} onCompleted={(codes) => setStep({ name: "recovery-codes", codes })} />;
+      return (
+        <MfaSetupStep
+          challenge={step.challenge}
+          onCompleted={(codes) => setStep({ name: "recovery-codes", codes })}
+          onExpired={() => setStep({ name: "credentials" })}
+        />
+      );
     case "recovery-codes":
       return <RecoveryCodesStep codes={step.codes} onContinue={() => completeSignIn(destination())} />;
     default:

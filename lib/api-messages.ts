@@ -12,3 +12,11 @@ export function getErrorMessage(error: unknown, fallback = GENERIC): string {
   }
   return fallback;
 }
+
+/**
+ * Desafio de MFA que não serve mais (expirou, já foi usado ou errou códigos demais): nenhum código
+ * resolve, só um novo login. É o único 400 da API com essa mensagem.
+ */
+export function isChallengeExpired(error: unknown): boolean {
+  return isApiError(error, 400) && error.message.startsWith("MFA token is expired");
+}
