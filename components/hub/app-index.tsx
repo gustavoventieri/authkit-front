@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Search, X } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { PAGE_BLEED } from "@/components/layout/page-gutter";
 import { emblemFor } from "@/lib/app-emblems";
 import { initials, openInNewTab, safeUrl } from "@/lib/links";
@@ -32,26 +32,6 @@ export function AppIndex({ links }: { links: HubLink[] }) {
   const listRef = useRef<HTMLUListElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    // "/" leva para a busca de qualquer lugar da home (menos de dentro de outro campo)
-    function onSlash(event: globalThis.KeyboardEvent) {
-      const target = event.target as HTMLElement | null;
-      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
-      event.preventDefault();
-      searchRef.current?.focus();
-    }
-    window.addEventListener("keydown", onSlash);
-    return () => window.removeEventListener("keydown", onSlash);
-  }, []);
-
-  useEffect(() => {
-    const timer = hoverTimer;
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
-  }, []);
-
   const needle = query.trim().toLowerCase();
   const found = apps.filter((app) => !needle || app.name.toLowerCase().includes(needle) || app.port.includes(needle));
   const current = apps.find((app) => app.id === selectedId) ?? apps[0];
@@ -75,32 +55,74 @@ export function AppIndex({ links }: { links: HubLink[] }) {
     if (hit) setSelectedId(hit.id);
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLInputElement | HTMLButtonElement>) {
-    const onInput = event.target instanceof HTMLInputElement;
-    if (event.key === "Escape" && onInput && query) {
+
+  // Teclado da home inteira (não só com foco na lista): setas, Home/End, Enter e "/"
+  const onPageKey = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target as HTMLElement | null;
+    const inSearch = target === searchRef.current;
+    const inOtherField =
+      !inSearch && !!target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+    if (inOtherField) return;
+    // Com um menu ou diálogo aberto (ex.: o do avatar), as setas são dele
+    if (target?.closest("[role=menu], [role=dialog], [role=listbox]")) return;
+
+    if (event.key === "/" && !inSearch) {
+      event.preventDefault();
+      searchRef.current?.focus();
+      return;
+    }
+    if (inSearch && event.key === "Escape" && query) {
       event.preventDefault();
       onQueryChange("");
       return;
     }
-    if (event.key === "Enter" && onInput) {
+    if (event.key === "Enter" && (inSearch || !target || target === document.body)) {
       event.preventDefault();
       if (found.length) open(current);
       return;
     }
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+
+    const moves: Record<string, "next" | "prev" | "first" | "last"> = {
+      ArrowDown: "next",
+      ArrowUp: "prev",
+      Home: "first",
+      End: "last",
+    };
+    const move = moves[event.key];
+    // Home/End dentro da busca continuam movendo o cursor do texto
+    if (!move || !found.length || (inSearch && (move === "first" || move === "last"))) return;
     event.preventDefault();
 
-    const buttons = [...(listRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
-    if (!buttons.length) return;
-    const index = buttons.indexOf(event.target as HTMLButtonElement);
-    const step = event.key === "ArrowDown" ? 1 : -1;
+    const index = found.findIndex((app) => app.id === current.id);
+    const last = found.length - 1;
     let next: number;
-    if (index < 0) next = step > 0 ? 0 : buttons.length - 1;
+    if (move === "first") next = 0;
+    else if (move === "last") next = last;
+    else if (index < 0) next = move === "next" ? 0 : last;
     // Tecla segurada para nas pontas; um toque isolado dá a volta
-    else if (event.repeat) next = Math.min(Math.max(index + step, 0), buttons.length - 1);
-    else next = (index + step + buttons.length) % buttons.length;
-    buttons[next].focus();
-  }
+    else if (event.repeat) next = Math.min(Math.max(index + (move === "next" ? 1 : -1), 0), last);
+    else next = (index + (move === "next" ? 1 : -1) + found.length) % found.length;
+
+    const app = found[next];
+    setSelectedId(app.id);
+    const button = listRef.current?.querySelector<HTMLButtonElement>(`[data-app-id="${app.id}"]`);
+    button?.scrollIntoView({ block: "nearest" });
+    // Na busca o foco fica no campo (dá para continuar digitando); fora dela, vai para o item
+    if (!inSearch) button?.focus({ preventScroll: true });
+  });
+
+  useEffect(() => {
+    window.addEventListener("keydown", onPageKey);
+    return () => window.removeEventListener("keydown", onPageKey);
+  }, []);
+
+  useEffect(() => {
+    const timer = hoverTimer;
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, []);
 
   return (
     // Vai até as bordas da área logada e, no desktop, ocupa exatamente a altura da tela abaixo do cabeçalho
@@ -126,7 +148,6 @@ export function AppIndex({ links }: { links: HubLink[] }) {
             autoComplete="off"
             spellCheck={false}
             onChange={(event) => onQueryChange(event.target.value)}
-            onKeyDown={onKeyDown}
             className={cn(
               "h-12 w-full rounded-xl border bg-card pr-12 pl-11 text-base text-foreground shadow-xs transition-[border-color,box-shadow] outline-none",
               "placeholder:text-muted-foreground hover:border-hub-field focus-visible:border-link focus-visible:ring-3 focus-visible:ring-link/20",
@@ -163,8 +184,8 @@ export function AppIndex({ links }: { links: HubLink[] }) {
                 <button
                   type="button"
                   aria-current={active}
+                  data-app-id={app.id}
                   onClick={() => open(app)}
-                  onKeyDown={onKeyDown}
                   onFocus={() => setSelectedId(app.id)}
                   onMouseEnter={() => {
                     clearHover();
@@ -179,9 +200,6 @@ export function AppIndex({ links }: { links: HubLink[] }) {
                 >
                   <AppMark app={app} className={cn("size-[1.875rem] shrink-0", active ? "text-hub-on" : "text-link")} />
                   <span className="min-w-0 flex-1 truncate text-[1.3125rem] font-medium tracking-[-0.015em]">{app.name}</span>
-                  <span className={cn("shrink-0 text-[0.9375rem] tabular-nums", active ? "text-hub-on-soft" : "text-muted-foreground")}>
-                    {app.port}
-                  </span>
                 </button>
               </li>
             );
