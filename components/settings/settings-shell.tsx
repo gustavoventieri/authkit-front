@@ -31,7 +31,7 @@ export function SettingsShell({ children }: { children: ReactNode }) {
   const groups = settingsGroups.filter((group) => isAdmin || !group.adminOnly);
 
   return (
-    <div className="flex flex-col gap-8 md:grid md:grid-cols-[13rem_1fr] md:gap-12">
+    <div className="flex flex-col gap-8 md:grid md:grid-cols-[13rem_1fr] md:gap-10">
       <aside className="flex flex-col gap-5">
         <div className="flex flex-col items-start gap-2">
           <Link

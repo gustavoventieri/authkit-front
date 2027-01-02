@@ -8,9 +8,9 @@ import type { ReactNode } from "react";
 /** O conteúdo ocupa todo o espaço até o painel, que fica encostado na margem direita da página. */
 export function SectionWithAside({ children, aside }: { children: ReactNode; aside: ReactNode }) {
   return (
-    <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-10">
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-8">
       <div className="min-w-0">{children}</div>
-      <aside className="flex flex-col gap-4 xl:sticky xl:top-10">{aside}</aside>
+      <aside className="flex flex-col gap-4 xl:sticky xl:top-8">{aside}</aside>
     </div>
   );
 }

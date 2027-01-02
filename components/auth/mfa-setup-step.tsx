@@ -25,7 +25,7 @@ const SETUP_DESCRIPTION =
 /** Duas colunas: QR code à esquerda e confirmação à direita, separados por uma linha (empilha no celular). */
 function SetupColumns({ qr, confirm }: { qr: ReactNode; confirm: ReactNode }) {
   return (
-    <div className="flex flex-col gap-8 md:grid md:grid-cols-[auto_1px_1fr] md:items-center md:gap-10">
+    <div className="flex flex-col gap-8 md:grid md:grid-cols-[auto_1px_1fr] md:items-center md:gap-8">
       <div className="flex flex-col items-center gap-3">{qr}</div>
       <div aria-hidden="true" className="h-px w-full bg-border md:h-full md:w-px" />
       <div>{confirm}</div>
