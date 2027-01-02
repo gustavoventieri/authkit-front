@@ -80,7 +80,7 @@ export function LinksAdmin() {
           search={list.search}
           onSearchChange={list.setSearch}
           searchLabel="Search links"
-          searchPlaceholder="Search by name, address, role or permission"
+          searchPlaceholder="Search links"
           pager={list.pager}
         />
 
@@ -113,29 +113,15 @@ function LinkRow({ link, onEdit, onDelete }: { link: AdminLink; onEdit: () => vo
       <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border bg-muted font-semibold text-muted-foreground">
         {initials(link.name)}
       </span>
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        {/* Duas linhas: nome com quem vê o link, e o endereço embaixo */}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           <span className="truncate font-medium">{link.name}</span>
           {!link.active && (
             <Badge variant="outline" className="shrink-0">
               Off
             </Badge>
           )}
-        </div>
-        {url ? (
-          <a
-            href={url.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex w-fit max-w-full items-center gap-1 truncate text-sm text-muted-foreground hover:text-foreground"
-          >
-            <span className="truncate">{url.host}</span>
-            <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
-          </a>
-        ) : (
-          <span className="text-sm text-muted-foreground">Invalid address</span>
-        )}
-        <div className="flex flex-wrap gap-1.5">
           {adminsOnly ? (
             <Badge variant="outline">Admins only</Badge>
           ) : (
@@ -155,6 +141,19 @@ function LinkRow({ link, onEdit, onDelete }: { link: AdminLink; onEdit: () => vo
             </>
           )}
         </div>
+        {url ? (
+          <a
+            href={url.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-fit max-w-full items-center gap-1 truncate text-sm text-muted-foreground hover:text-foreground"
+          >
+            <span className="truncate">{url.host}</span>
+            <ExternalLink aria-hidden="true" className="size-3 shrink-0" />
+          </a>
+        ) : (
+          <span className="text-sm text-muted-foreground">Invalid address</span>
+        )}
       </div>
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="sm" onClick={onEdit}>
