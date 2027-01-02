@@ -12,12 +12,16 @@ import type { HubLink } from "@/types";
 /** Atraso do hover: passar o mouse por cima da lista não troca o painel a cada item atravessado. */
 const HOVER_DELAY_MS = 70;
 
-type App = HubLink & { href: URL | null; port: string };
+type App = HubLink & { href: URL | null };
 
 function toApp(link: HubLink): App {
   const href = safeUrl(link.url);
-  // A porta identifica os apps locais; sem porta na URL, mostra o host
-  return { ...link, href, port: href ? href.port || href.host : "" };
+  return { ...link, href };
+}
+
+/** Busca por nome ou pela tag (palavra para lembrar o que é o app). */
+function matches(app: App, term: string) {
+  return app.name.toLowerCase().includes(term) || (app.tag?.toLowerCase().includes(term) ?? false);
 }
 
 /**
@@ -33,7 +37,7 @@ export function AppIndex({ links }: { links: HubLink[] }) {
   const searchRef = useRef<HTMLInputElement>(null);
 
   const needle = query.trim().toLowerCase();
-  const found = apps.filter((app) => !needle || app.name.toLowerCase().includes(needle) || app.port.includes(needle));
+  const found = apps.filter((app) => !needle || matches(app, needle));
   const current = apps.find((app) => app.id === selectedId) ?? apps[0];
 
   function clearHover() {
@@ -51,7 +55,7 @@ export function AppIndex({ links }: { links: HubLink[] }) {
     setQuery(value);
     // A busca já leva o palco para o primeiro resultado
     const term = value.trim().toLowerCase();
-    const hit = term && apps.find((app) => app.name.toLowerCase().includes(term) || app.port.includes(term));
+    const hit = term && apps.find((app) => matches(app, term));
     if (hit) setSelectedId(hit.id);
   }
 
@@ -130,32 +134,32 @@ export function AppIndex({ links }: { links: HubLink[] }) {
       <nav
         aria-label="Apps"
         // O emblema do item fica na mesma linha do logo (gutter da página menos o recuo do item)
-        className="flex min-h-0 flex-col pt-5 pl-1 sm:pl-3 lg:w-[23rem] lg:shrink-0 xl:w-[25rem]"
+        className="flex min-h-0 flex-col px-4 pt-5 sm:px-6 lg:w-[23rem] lg:shrink-0 xl:w-[25rem]"
       >
-        <div className="relative mr-4 mb-3 ml-3 sm:mr-6">
+        <div className="relative mb-2">
           <Search
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3.5 size-[1.125rem] -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
           />
           <input
             ref={searchRef}
             type="search"
             aria-label="Find an app"
             aria-keyshortcuts="/"
-            placeholder="Find by name or port"
+            placeholder="Find an app"
             value={query}
             maxLength={100}
             autoComplete="off"
             spellCheck={false}
             onChange={(event) => onQueryChange(event.target.value)}
             className={cn(
-              "h-12 w-full rounded-xl border bg-card pr-12 pl-11 text-base text-foreground shadow-xs transition-[border-color,box-shadow] outline-none",
+              "h-11 w-full rounded-lg border bg-transparent pr-11 pl-10 text-base text-foreground transition-[border-color,box-shadow] outline-none",
               "placeholder:text-muted-foreground hover:border-hub-field focus-visible:border-link focus-visible:ring-3 focus-visible:ring-link/20",
               "[&::-webkit-search-cancel-button]:appearance-none",
             )}
           />
-          <div className="absolute inset-y-0 right-2 flex items-center">
-            {query ? (
+          <div className="absolute inset-y-0 right-1.5 flex items-center">
+            {query && (
               <button
                 type="button"
                 aria-label="Clear search"
@@ -167,16 +171,12 @@ export function AppIndex({ links }: { links: HubLink[] }) {
               >
                 <X aria-hidden="true" className="size-4" />
               </button>
-            ) : (
-              <kbd className="pointer-events-none hidden rounded-md border bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground lg:block">
-                /
-              </kbd>
             )}
           </div>
         </div>
 
         {/* No desktop só a lista rola: a busca continua à vista */}
-        <ul ref={listRef} className="flex flex-col pb-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]">
+        <ul ref={listRef} className="-mx-1 flex flex-col gap-1 px-1 pt-1 pb-6 lg:min-h-0 lg:scroll-py-1 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]">
           {found.map((app) => {
             const active = app.id === current.id;
             return (
@@ -193,13 +193,18 @@ export function AppIndex({ links }: { links: HubLink[] }) {
                   }}
                   onMouseLeave={clearHover}
                   className={cn(
-                    "flex h-[3.375rem] w-full items-center gap-4 rounded-l-xl pr-6 pl-3 text-left transition-colors",
+                    "flex h-12 w-full items-center gap-3.5 rounded-lg px-3 text-left transition-colors",
                     "focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-foreground",
-                    active ? "bg-hub-tile text-hub-on" : "text-foreground hover:bg-muted/60",
+                    active ? "bg-hub-tile font-medium text-hub-on" : "text-foreground hover:bg-muted/60",
                   )}
                 >
-                  <AppMark app={app} className={cn("size-[1.875rem] shrink-0", active ? "text-hub-on" : "text-link")} />
-                  <span className="min-w-0 flex-1 truncate text-[1.3125rem] font-medium tracking-[-0.015em]">{app.name}</span>
+                  <AppMark app={app} className={cn("size-7 shrink-0", active ? "text-hub-on" : "text-link")} />
+                  <span className="min-w-0 flex-1 truncate text-base">{app.name}</span>
+                  {app.tag && (
+                    <span className={cn("shrink-0 text-sm font-normal", active ? "text-hub-on-soft" : "text-muted-foreground")}>
+                      {app.tag}
+                    </span>
+                  )}
                 </button>
               </li>
             );
@@ -208,7 +213,7 @@ export function AppIndex({ links }: { links: HubLink[] }) {
 
         {found.length === 0 && (
           <p className="m-3 text-base leading-relaxed text-muted-foreground">
-            No app matches “{query.trim()}”. Try a name or a port number.
+            No app matches “{query.trim()}”. Try its name or its tag.
           </p>
         )}
       </nav>
@@ -227,7 +232,8 @@ function AppStage({ app, onOpen }: { app: App; onOpen: () => void }) {
     <section
       aria-live="polite"
       aria-label={app.name}
-      className="relative flex min-h-[35rem] min-w-0 flex-1 flex-col justify-between gap-10 overflow-hidden bg-hub-stage p-[clamp(1.75rem,4vw,3.5rem)] text-hub-on lg:h-full"
+      // Só no desktop: no celular fica só a lista, e tocar num app já abre ele
+      className="relative hidden min-w-0 flex-1 flex-col justify-between gap-10 overflow-hidden bg-hub-stage p-10 text-hub-on lg:flex lg:h-full xl:p-14"
     >
       <TilePattern />
 
@@ -238,7 +244,7 @@ function AppStage({ app, onOpen }: { app: App; onOpen: () => void }) {
             {emblem.b && <path d={emblem.b} className="fill-hub-mark-2" />}
           </svg>
         ) : (
-          <span aria-hidden="true" className="text-[clamp(6rem,18vw,16rem)] leading-none font-semibold tracking-[-0.06em] text-hub-mark">
+          <span aria-hidden="true" className="text-[12rem] leading-none font-semibold tracking-tight text-hub-mark">
             {initials(app.name)}
           </span>
         )}
@@ -246,7 +252,7 @@ function AppStage({ app, onOpen }: { app: App; onOpen: () => void }) {
 
       <div className="relative flex flex-wrap items-end justify-between gap-x-10 gap-y-7 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300">
         <div className="min-w-0">
-          <h1 className="mb-4 -ml-[0.05em] text-[clamp(2.75rem,6vw,5.5rem)] leading-none font-semibold tracking-[-0.05em] break-words">
+          <h1 className="mb-3 text-5xl leading-none font-semibold tracking-tight break-words xl:text-6xl 2xl:text-7xl">
             {app.name}
           </h1>
           {app.description && <p className="max-w-[36ch] text-lg leading-snug text-hub-on-soft sm:text-xl">{app.description}</p>}
@@ -257,17 +263,17 @@ function AppStage({ app, onOpen }: { app: App; onOpen: () => void }) {
             <button
               type="button"
               onClick={onOpen}
-              className="flex h-15 items-center justify-between gap-7 rounded-xl bg-hub-cta px-6 text-[1.1875rem] font-semibold whitespace-nowrap text-hub-cta-ink transition-opacity hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-hub-on"
+              className="flex h-14 items-center justify-between gap-7 rounded-xl bg-hub-cta px-6 text-lg font-semibold whitespace-nowrap text-hub-cta-ink transition-opacity hover:opacity-90 focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-hub-on"
             >
               <span>Open {app.name}</span>
               <ArrowUpRight aria-hidden="true" className="size-5" strokeWidth={2.4} />
             </button>
           ) : (
-            <p className="max-w-[28ch] text-[0.9375rem] text-hub-on-soft">
+            <p className="max-w-[28ch] text-sm text-hub-on-soft">
               This app has no valid address. Ask an administrator to fix it.
             </p>
           )}
-          <p className="text-[0.9375rem] text-hub-on-soft">
+          <p className="text-sm text-hub-on-soft">
             {app.href && (
               <>
                 {app.href.host}

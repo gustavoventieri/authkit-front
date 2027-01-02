@@ -47,6 +47,7 @@ export type AdminLink = {
   name: string;
   url: string;
   description: string | null;
+  tag: string | null;
   active: boolean;
   roles: string[];
   permissions: string[];
@@ -56,6 +57,7 @@ export type AdminLink = {
 
 export type LinkInput = Pick<AdminLink, "name" | "url" | "active" | "roles" | "permissions"> & {
   description: string | null;
+  tag: string | null;
 };
 
 export type MfaResetResult = {

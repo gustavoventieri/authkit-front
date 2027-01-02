@@ -62,6 +62,12 @@ export const linkSchema = z.object({
     .refine(noEmoji, NO_EMOJI)
     .trim()
     .max(500, "Description must have at most 500 characters."),
+  // Mesmo formato do LinkDomain da API: uma palavra (letras, números ou hífen), até 24 caracteres
+  tag: z
+    .string()
+    .trim()
+    .max(24, "Use at most 24 characters.")
+    .regex(/^[\p{L}\p{N}-]*$/u, "Use a single word: letters, numbers or hyphens."),
   active: z.boolean(),
   roles: z.array(z.string()),
   permissions: z.array(z.string()),
