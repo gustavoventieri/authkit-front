@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -208,7 +209,7 @@ function NameForm({
   }
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-col gap-4">
       <DialogHeader>
         <DialogTitle>{item ? `Rename ${item.name}` : `New ${noun}`}</DialogTitle>
         <DialogDescription>
@@ -217,6 +218,7 @@ function NameForm({
             : `Once created, you can use it in Users and Links.`}
         </DialogDescription>
       </DialogHeader>
+      <DialogBody>
       <FormAlert message={apiError} />
       <Field data-invalid={!!error}>
         <FieldLabel htmlFor="item-name">Name</FieldLabel>
@@ -232,6 +234,7 @@ function NameForm({
         <FieldDescription>{nameHint}</FieldDescription>
         <FieldError errors={[error]} />
       </Field>
+      </DialogBody>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onDone} disabled={mutation.isPending}>
           Cancel

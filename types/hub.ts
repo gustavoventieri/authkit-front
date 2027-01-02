@@ -4,4 +4,6 @@ export type HubLink = {
   name: string;
   url: string;
   description: string | null;
+  /** Uma palavra para lembrar o que é o app (ex.: Finance); opcional. */
+  tag: string | null;
 };

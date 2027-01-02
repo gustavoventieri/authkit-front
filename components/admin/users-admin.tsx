@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -410,7 +411,7 @@ function ResetMfaDialog({ user, open, onOpenChange }: { user: AdminUser; open: b
   return (
     <Dialog open={open} onOpenChange={(next) => !reset.isPending && onOpenChange(next)}>
       <DialogContent>
-        <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+        <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-col gap-4">
           <DialogHeader>
             <DialogTitle>Reset two-factor for {user.name}?</DialogTitle>
             <DialogDescription>
@@ -418,6 +419,7 @@ function ResetMfaDialog({ user, open, onOpenChange }: { user: AdminUser; open: b
               confirming who they are.
             </DialogDescription>
           </DialogHeader>
+          <DialogBody>
           <FormAlert message={reset.error ? getErrorMessage(reset.error) : null} />
           <Field data-invalid={!!error}>
             <FieldLabel htmlFor="mfa-reason">Reason</FieldLabel>
@@ -432,6 +434,7 @@ function ResetMfaDialog({ user, open, onOpenChange }: { user: AdminUser; open: b
             <FieldDescription>Kept in the audit log.</FieldDescription>
             <FieldError errors={[error]} />
           </Field>
+          </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={reset.isPending}>
               Cancel
@@ -504,11 +507,12 @@ function CreateUserForm({ onDone }: { onDone: () => void }) {
   const apiError = create.error && !errors.email ? getErrorMessage(create.error) : null;
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-col gap-4">
       <DialogHeader>
         <DialogTitle>New user</DialogTitle>
         <DialogDescription>We&apos;ll generate a temporary password for you to send them.</DialogDescription>
       </DialogHeader>
+      <DialogBody>
       <FormAlert message={apiError} />
       <Field data-invalid={!!errors.name}>
         <FieldLabel htmlFor="new-user-name">Name</FieldLabel>
@@ -550,6 +554,7 @@ function CreateUserForm({ onDone }: { onDone: () => void }) {
           </Field>
         )}
       />
+      </DialogBody>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onDone} disabled={create.isPending}>
           Cancel
