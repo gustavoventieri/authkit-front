@@ -35,8 +35,6 @@
   --color-hub-cta: var(--hub-cta);
   --color-hub-cta-ink: var(--hub-cta-ink);
   --color-hub-field: var(--hub-field);
-  /* Figuras do palco da home: deslizam na diagonal, um ladrilho (256px) por volta, sem emenda */
-  --animate-hub-drift: hub-drift 90s linear infinite;
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-input: var(--input);
@@ -166,9 +164,37 @@
   --hub-field: #4A4042;
 }
 
-@keyframes hub-drift {
+/* Formas do palco da home: entram em onda e depois flutuam, cada uma no seu ritmo */
+@keyframes hub-shape-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-25deg);
+  }
   to {
-    transform: translate3d(256px, 256px, 0);
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hub-float {
+  from {
+    transform: translateY(var(--float, -6px));
+  }
+  to {
+    transform: translateY(calc(var(--float, -6px) * -1));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hub-shape-in {
+    animation: hub-shape-in 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .hub-float {
+    animation: hub-float var(--float-duration, 8s) ease-in-out infinite alternate;
+    transform-box: fill-box;
   }
 }
 

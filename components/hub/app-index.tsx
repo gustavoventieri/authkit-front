@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Search, X } from "lucide-react";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type CSSProperties } from "react";
 import { PAGE_BLEED } from "@/components/layout/page-gutter";
 import { emblemFor } from "@/lib/app-emblems";
 import { initials, openInNewTab, safeUrl } from "@/lib/links";
@@ -275,7 +275,7 @@ function AppStage({ app, onOpen }: { app: App; onOpen: () => void }) {
       // Só no desktop: no celular fica só a lista, e tocar num app já abre ele
       className="relative hidden min-w-0 flex-1 flex-col justify-between gap-10 overflow-hidden bg-hub-stage p-10 text-hub-on lg:flex lg:h-full xl:p-14"
     >
-      <TilePattern variant={app.id} />
+      <ShapeField seed={app.id} />
       {/* Brilho suave atrás do emblema */}
       <div
         aria-hidden="true"
@@ -352,43 +352,91 @@ function AppMark({ app, className }: { app: App; className?: string }) {
 }
 
 /**
- * Figuras do fundo do palco: ladrilhos de 256px no tom mais escuro. Cada app tem o seu (sempre o mesmo para
- * ele), então trocar de app também troca as figuras.
+ * Formas do fundo do palco, numa caixa de 100×100: várias diferentes, misturadas, no tom mais escuro do palco.
+ * Algumas são vazadas (evenodd).
  */
-const TILES = [
-  // Quartos de círculo
-  "M0 0H128A128 128 0 0 1 0 128ZM256 0V128A128 128 0 0 1 128 0ZM128 128H256A128 128 0 0 1 128 256ZM0 256V128A128 128 0 0 1 128 256Z",
-  // Meias-luas
-  "M0 128A128 128 0 0 1 256 128ZM0 256A64 64 0 0 1 128 256ZM128 256A64 64 0 0 1 256 256Z",
-  // Losangos
-  "M128 0L256 128L128 256L0 128ZM128 64L64 128L128 192L192 128Z",
-  // Círculos
-  "M16 64a48 48 0 1 0 96 0a48 48 0 1 0-96 0ZM144 192a48 48 0 1 0 96 0a48 48 0 1 0-96 0ZM160 64a16 16 0 1 0 32 0a16 16 0 1 0-32 0ZM32 192a16 16 0 1 0 32 0a16 16 0 1 0-32 0Z",
-  // Triângulos
-  "M0 0H256L0 256ZM256 128V256H128Z",
-  // Arcos
-  "M32 256V160A96 96 0 0 1 224 160V256H176V160A48 48 0 0 0 80 160V256Z",
-  // Ondas
-  "M0 0A128 128 0 0 1 128 128H0ZM128 128A128 128 0 0 1 256 256H128ZM256 0V128A128 128 0 0 1 128 0Z",
+const SHAPES = [
+  "M0 50a50 50 0 1 0 100 0a50 50 0 1 0-100 0Z", // círculo
+  "M0 50a50 50 0 1 0 100 0a50 50 0 1 0-100 0ZM24 50a26 26 0 1 0 52 0a26 26 0 1 0-52 0Z", // anel
+  "M0 75A50 50 0 0 1 100 75Z", // meia-lua
+  "M0 0H100A100 100 0 0 1 0 100Z", // quarto de círculo
+  "M50 4L100 96H0Z", // triângulo
+  "M50 0L100 50L50 100L0 50Z", // losango
+  "M12 100V50A38 38 0 0 1 88 50V100H66V50A16 16 0 0 0 34 50V100Z", // arco
+  "M0 100A100 100 0 0 1 100 0A100 100 0 0 1 0 100Z", // folha
+  "M36 0H64V36H100V64H64V100H36V64H0V36H36Z", // cruz
+  "M0 0H100V100H0ZM30 30V70H70V30Z", // moldura
 ];
 
-function TilePattern({ variant }: { variant: number }) {
-  const index = ((variant % TILES.length) + TILES.length) % TILES.length;
-  const id = `hub-stage-tiles-${index}`;
+/** Gerador pseudoaleatório com semente: o mesmo app sempre monta o mesmo arranjo. */
+function seeded(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const COLUMNS = 8;
+const ROWS = 5;
+const CELL = 150;
+
+type Shape = { x: number; y: number; size: number; rotate: number; d: string; soft: boolean; delay: number; float: number; duration: number };
+
+function composeShapes(seed: number): Shape[] {
+  const random = seeded(seed * 9973 + 17);
+  const shapes: Shape[] = [];
+  for (let row = 0; row < ROWS; row++) {
+    for (let column = 0; column < COLUMNS; column++) {
+      if (random() > 0.58) continue; // deixa respiros entre as formas
+      const size = CELL * (0.55 + random() * 0.75);
+      shapes.push({
+        x: column * CELL + (CELL - size) / 2 + (random() - 0.5) * 40,
+        y: row * CELL + (CELL - size) / 2 + (random() - 0.5) * 40,
+        size,
+        rotate: [0, 90, 180, 270][Math.floor(random() * 4)],
+        d: SHAPES[Math.floor(random() * SHAPES.length)],
+        soft: random() < 0.3,
+        // A onda de entrada atravessa o palco na diagonal
+        delay: (row + column) * 45,
+        float: 4 + random() * 8,
+        duration: 6 + random() * 7,
+      });
+    }
+  }
+  return shapes;
+}
+
+/** Fundo do palco: um arranjo de formas diferentes para cada app, que entra em onda e flutua devagar. */
+function ShapeField({ seed }: { seed: number }) {
+  const shapes = composeShapes(seed);
   return (
-    // Entra com um leve zoom a cada troca de app; as figuras deslizam devagar (sem movimento se o sistema pedir)
-    <div
+    <svg
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-110 motion-safe:duration-700"
+      viewBox={`0 0 ${COLUMNS * CELL} ${ROWS * CELL}`}
+      preserveAspectRatio="xMidYMid slice"
+      className="pointer-events-none absolute inset-0 size-full text-hub-tile"
     >
-      <svg className="absolute -top-64 -left-64 h-[calc(100%+16rem)] w-[calc(100%+16rem)] text-hub-tile motion-safe:animate-hub-drift">
-        <defs>
-          <pattern id={id} width="256" height="256" patternUnits="userSpaceOnUse">
-            <path fill="currentColor" fillRule="evenodd" d={TILES[index]} />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill={`url(#${id})`} />
-      </svg>
-    </div>
+      {shapes.map((shape, index) => (
+        // Posição e tamanho no atributo; as animações (CSS) ficam em elementos sem transform próprio
+        <g key={index} transform={`translate(${shape.x} ${shape.y}) scale(${shape.size / 100})`}>
+          <g className="hub-shape-in" style={{ animationDelay: `${shape.delay}ms` }}>
+            <g transform={`rotate(${shape.rotate} 50 50)`}>
+              <path
+                d={shape.d}
+                fillRule="evenodd"
+                fill="currentColor"
+                opacity={shape.soft ? 0.55 : 1}
+                className="hub-float"
+                style={{ "--float": `${shape.float}px`, "--float-duration": `${shape.duration}s` } as CSSProperties}
+              />
+            </g>
+          </g>
+        </g>
+      ))}
+    </svg>
   );
 }
