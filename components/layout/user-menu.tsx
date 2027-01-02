@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, MonitorSmartphone } from "lucide-react";
+import Link from "next/link";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -14,12 +15,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SigningOutOverlay } from "@/components/layout/signing-out-overlay";
 import { Spinner } from "@/components/ui/spinner";
+import { routes } from "@/config/app";
 import { useLogout } from "@/hooks/auth/use-logout";
 import { initials } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/providers/auth-provider";
 
-/** Avatar com as iniciais; abre um menu com a conta e o Sign out (e, no futuro, sessões e perfil). */
+/** Avatar com as iniciais; abre um menu com a conta, as sessões e o Sign out. */
 export function UserMenu() {
   const { user } = useCurrentUser();
   const logout = useLogout();
@@ -52,6 +54,11 @@ export function UserMenu() {
               </span>
             </DropdownMenuLabel>
           </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem render={<Link href={routes.accountSessions} />} className="gap-2 px-2 py-1.5">
+            <MonitorSmartphone aria-hidden="true" />
+            Sessions
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             disabled={logout.isPending}

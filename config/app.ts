@@ -15,6 +15,7 @@ export const routes = {
   forgotPassword: "/forgot-password",
   terms: "/terms",
   privacy: "/privacy",
+  accountSessions: "/account/sessions",
   admin: "/admin",
   adminUsers: "/admin/users",
   adminLinks: "/admin/links",
