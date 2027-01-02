@@ -8,7 +8,7 @@ export function AppSkeleton() {
   return (
     <output className="block" aria-live="polite">
       <span className="sr-only">Loading your account…</span>
-      <div className="border-b border-border/60">
+      <div className="border-b bg-card">
         <div className={cn("flex h-16 w-full items-center justify-between gap-4", PAGE_GUTTER)}>
           {/* Espaço do logo (ainda sem imagem) */}
           <div className="h-10 w-32" />

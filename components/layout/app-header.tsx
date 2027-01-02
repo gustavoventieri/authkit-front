@@ -18,7 +18,7 @@ export function AppHeader() {
   return (
     // Sem fundo próprio (mesma cor da página) e na largura toda: logo na ponta esquerda, ações na direita,
     // com as mesmas margens das telas de login para o logo não mudar de lugar entre as páginas
-    <header className="border-b border-border/60">
+    <header className="border-b bg-card">
       <div className={cn("flex h-16 w-full items-center justify-between gap-4", PAGE_GUTTER)}>
         <Logo />
         {/* Configurações (conta para todos; administração só para ADMIN), tema e menu do usuário */}
