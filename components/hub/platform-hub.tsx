@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, LayoutGrid, Plus, RotateCw } from "lucide-react";
+import { ArrowUpRight, Clock, Globe, LayoutGrid, Plus, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { HubSkeleton } from "@/components/hub/hub-skeleton";
@@ -10,6 +10,7 @@ import { routes } from "@/config/app";
 import { useHub } from "@/hooks/hub/use-hub";
 import { getErrorMessage } from "@/lib/api-messages";
 import { initials, openInNewTab, safeUrl } from "@/lib/links";
+import { markOpened, timeAgo, useLastOpened } from "@/lib/recent-opens";
 import { cn } from "@/lib/utils";
 import { useCurrentUser } from "@/providers/auth-provider";
 import type { HubLink } from "@/types";
@@ -129,6 +130,7 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
       select(moves[event.key], !event.repeat);
     } else if (event.key === "Enter" && url) {
       event.preventDefault();
+      markOpened(current.id);
       openInNewTab(url);
     }
   }
@@ -162,7 +164,9 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
                 onClick={() => select(index)}
                 onDoubleClick={() => {
                   const target = safeUrl(link.url);
-                  if (target) openInNewTab(target);
+                  if (!target) return;
+                  markOpened(link.id);
+                  openInNewTab(target);
                 }}
                 className={cn(
                   "group flex w-28 flex-col items-center gap-3 rounded-2xl outline-none transition-colors sm:w-32",
@@ -202,35 +206,87 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
       </ul>
 
       {/* key: cada troca de plataforma reinicia a animação de entrada do destaque */}
-      <section
+      <PlatformSpotlight
         key={current.id}
-        aria-live="polite"
-        className="flex max-w-3xl flex-col gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 lg:self-end lg:pb-4"
-      >
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-7xl xl:text-8xl">{current.name}</h1>
-        {url && <p className="text-sm text-muted-foreground lg:text-lg">{url.host}</p>}
-        {current.description && <p className="text-lg leading-relaxed text-muted-foreground lg:text-xl">{current.description}</p>}
-        <div className="mt-2 flex flex-wrap items-center gap-4 lg:mt-4">
-          {url ? (
-            <a href={url.href} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg" }), "lg:h-12 lg:px-6 lg:text-base")}>
-              Open {current.name}
-              <ArrowUpRight aria-hidden="true" />
-            </a>
-          ) : (
-            <p className="text-sm text-muted-foreground">This platform has no valid address. Ask an administrator to fix it.</p>
+        link={current}
+        url={url}
+        position={Math.min(selected, links.length - 1) + 1}
+        total={links.length}
+        onOpen={() => markOpened(current.id)}
+      />
+    </div>
+  );
+}
+
+/** Destaque da plataforma selecionada: um card sobre o padrão, no canto de baixo. */
+function PlatformSpotlight({
+  link,
+  url,
+  position,
+  total,
+  onOpen,
+}: {
+  link: HubLink;
+  url: URL | null;
+  position: number;
+  total: number;
+  onOpen: () => void;
+}) {
+  const lastOpened = useLastOpened(link.id);
+
+  return (
+    <section
+      aria-live="polite"
+      className="flex w-full max-w-xl flex-col gap-5 rounded-2xl border bg-card/85 p-5 shadow-sm backdrop-blur-sm motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 sm:p-6 lg:self-end lg:mb-4"
+    >
+      <div className="flex items-start gap-4">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-xl border bg-muted text-lg font-semibold text-link">
+          {initials(link.name)}
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <h1 className="truncate text-2xl font-semibold tracking-tight sm:text-3xl">{link.name}</h1>
+          {url && (
+            <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+              <Globe aria-hidden="true" className="size-3.5 shrink-0" />
+              <span className="truncate">{url.host}</span>
+            </p>
           )}
-          <p className="hidden text-xs text-muted-foreground sm:block">
+        </div>
+        <span className="shrink-0 rounded-full border px-2 py-0.5 text-xs text-muted-foreground tabular-nums">
+          {position} of {total}
+        </span>
+      </div>
+
+      <p className={cn("leading-relaxed", link.description ? "text-foreground/80" : "text-muted-foreground italic")}>
+        {link.description ?? "No description yet."}
+      </p>
+
+      <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+        {url ? (
+          <a href={url.href} target="_blank" rel="noopener noreferrer" onClick={onOpen} className={cn(buttonVariants(), "w-full sm:w-auto")}>
+            Open {link.name}
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+        ) : (
+          <p className="text-sm text-muted-foreground">This platform has no valid address. Ask an administrator to fix it.</p>
+        )}
+        <div className="flex flex-col gap-1 text-xs text-muted-foreground sm:items-end">
+          <span className="flex items-center gap-1.5">
+            <Clock aria-hidden="true" className="size-3.5" />
+            {lastOpened ? `Last opened ${timeAgo(lastOpened)}` : "Not opened from here yet"}
+          </span>
+          <span className="hidden sm:block">
             <span className="lg:hidden">
               <Kbd>←</Kbd> <Kbd>→</Kbd>
             </span>
             <span className="hidden lg:inline">
               <Kbd>↑</Kbd> <Kbd>↓</Kbd>
             </span>{" "}
-            to browse · <Kbd>Enter</Kbd> to open
-          </p>
+            browse · <Kbd>Enter</Kbd> open in a new tab
+          </span>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
   );
 }
 

@@ -16,11 +16,19 @@ export function HubSkeleton() {
           </div>
         ))}
       </div>
-      <div className="flex flex-col gap-4 lg:self-end lg:pb-4">
-        <Skeleton className="h-10 w-72 max-w-full lg:h-14" />
-        <Skeleton className="h-4 w-40" />
-        <Skeleton className="h-5 w-[28rem] max-w-full" />
-        <Skeleton className="mt-2 h-11 w-40 rounded-lg" />
+      <div className="flex w-full max-w-xl flex-col gap-5 rounded-2xl border bg-card/60 p-5 sm:p-6 lg:mb-4 lg:self-end">
+        <div className="flex items-center gap-4">
+          <Skeleton className="size-14 rounded-xl" />
+          <div className="flex flex-1 flex-col gap-2">
+            <Skeleton className="h-7 w-48" />
+            <Skeleton className="h-3.5 w-32" />
+          </div>
+        </div>
+        <Skeleton className="h-4 w-full max-w-sm" />
+        <div className="flex items-center justify-between border-t pt-4">
+          <Skeleton className="h-9 w-36 rounded-lg" />
+          <Skeleton className="h-3 w-32" />
+        </div>
       </div>
     </output>
   );
