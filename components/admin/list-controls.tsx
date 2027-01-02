@@ -59,7 +59,8 @@ export function Pager({ page, pageSize, total, onPageChange, onPageSizeChange, l
 
   return (
     <nav aria-label="Pages" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm whitespace-nowrap text-muted-foreground">
-      <div className="flex items-center gap-2">
+      {/* No celular fica só o intervalo e as setas */}
+      <div className="hidden items-center gap-2 sm:flex">
         <span id="rows-per-page">Rows per page</span>
         <Select value={String(pageSize)} onValueChange={(value) => value && onPageSizeChange(Number(value))}>
           <SelectTrigger aria-labelledby="rows-per-page" size="sm" className="w-16 tabular-nums">
