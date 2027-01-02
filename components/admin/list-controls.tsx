@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Spinner } from "@/components/ui/spinner";
 
 /** Itens por página nas listas de administração. */
-export const ADMIN_PAGE_SIZE = 10;
+export const ADMIN_PAGE_SIZE = 5;
 
 export function SearchInput({
   value,
