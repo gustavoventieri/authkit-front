@@ -7,7 +7,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <AuthProvider>
       <AppHeader />
-      <main className={cn("w-full flex-1 py-10", PAGE_GUTTER)}>{children}</main>
+      <main className={cn("w-full flex-1 py-8", PAGE_GUTTER)}>{children}</main>
     </AuthProvider>
   );
 }

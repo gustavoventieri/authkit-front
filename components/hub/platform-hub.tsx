@@ -9,26 +9,17 @@ import { useHub } from "@/hooks/hub/use-hub";
 import { getErrorMessage } from "@/lib/api-messages";
 import { initials, openInNewTab, safeUrl } from "@/lib/links";
 import { cn } from "@/lib/utils";
-import { useCurrentUser } from "@/providers/auth-provider";
 import type { HubLink } from "@/types";
-
-function greeting(name: string) {
-  const hour = new Date().getHours();
-  const part = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
-  return `${part}, ${name.split(" ")[0]}`;
-}
 
 /**
  * Tela inicial no estilo de console: as plataformas numa coluna (desktop) ou fileira (celular), percorridas
  * com as setas. A selecionada ganha destaque e o painel ao lado troca para ela; Enter (ou o botão) abre em outra aba.
  */
 export function PlatformHub() {
-  const { user } = useCurrentUser();
   const hub = useHub();
 
   return (
-    <div className="flex flex-col gap-10">
-      <p className="text-sm text-muted-foreground">{greeting(user.name)}</p>
+    <>
       {hub.isPending ? (
         <HubSkeleton />
       ) : hub.error ? (
@@ -44,7 +35,7 @@ export function PlatformHub() {
       ) : (
         <PlatformCarousel links={hub.data} />
       )}
-    </div>
+    </>
   );
 }
 
@@ -102,11 +93,11 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-16">
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-12">
       <ul
         aria-label="Platforms"
         className={cn(
-          "-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-4 [scrollbar-width:none] sm:gap-5 [&::-webkit-scrollbar]:hidden",
+          "-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 py-3 [scrollbar-width:none] sm:gap-5 [&::-webkit-scrollbar]:hidden",
           // Coluna no desktop: rola na vertical dentro da altura da tela. A rolagem corta o que passa da borda,
           // então o p-1.5 dá espaço ao anel de foco, o scroll-py-1.5 faz a rolagem parar antes da borda (primeiro e
           // último item) e o -mx-1.5 mantém o alinhamento com o logo
@@ -173,12 +164,12 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
       <section
         key={current.id}
         aria-live="polite"
-        className="flex max-w-3xl flex-col gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 lg:sticky lg:top-10 lg:pt-4"
+        className="flex max-w-3xl flex-col gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 lg:sticky lg:top-8"
       >
         <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">{current.name}</h1>
         {url && <p className="text-sm text-muted-foreground lg:text-base">{url.host}</p>}
         {current.description && <p className="text-lg leading-relaxed text-muted-foreground">{current.description}</p>}
-        <div className="mt-4 flex flex-wrap items-center gap-4">
+        <div className="mt-2 flex flex-wrap items-center gap-4">
           {url ? (
             <a href={url.href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg" })}>
               Open {current.name}

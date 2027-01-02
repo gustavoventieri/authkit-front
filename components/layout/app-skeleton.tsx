@@ -18,8 +18,7 @@ export function AppSkeleton() {
           </div>
         </div>
       </div>
-      <div className={cn("flex w-full flex-col gap-10 py-10", PAGE_GUTTER)}>
-        <Skeleton className="h-4 w-40" />
+      <div className={cn("w-full py-8", PAGE_GUTTER)}>
         <HubSkeleton />
       </div>
     </output>
