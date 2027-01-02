@@ -1,7 +1,8 @@
 "use client";
 
-import { ArrowUpRight, Search } from "lucide-react";
+import { ArrowUpRight, Search, X } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { PAGE_BLEED } from "@/components/layout/page-gutter";
 import { emblemFor } from "@/lib/app-emblems";
 import { initials, openInNewTab, safeUrl } from "@/lib/links";
 import { markOpened, timeAgo, useLastOpened } from "@/lib/recent-opens";
@@ -29,6 +30,20 @@ export function AppIndex({ links }: { links: HubLink[] }) {
   const [query, setQuery] = useState("");
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // "/" leva para a busca de qualquer lugar da home (menos de dentro de outro campo)
+    function onSlash(event: globalThis.KeyboardEvent) {
+      const target = event.target as HTMLElement | null;
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
+      event.preventDefault();
+      searchRef.current?.focus();
+    }
+    window.addEventListener("keydown", onSlash);
+    return () => window.removeEventListener("keydown", onSlash);
+  }, []);
 
   useEffect(() => {
     const timer = hoverTimer;
@@ -62,6 +77,11 @@ export function AppIndex({ links }: { links: HubLink[] }) {
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement | HTMLButtonElement>) {
     const onInput = event.target instanceof HTMLInputElement;
+    if (event.key === "Escape" && onInput && query) {
+      event.preventDefault();
+      onQueryChange("");
+      return;
+    }
     if (event.key === "Enter" && onInput) {
       event.preventDefault();
       if (found.length) open(current);
@@ -83,28 +103,59 @@ export function AppIndex({ links }: { links: HubLink[] }) {
   }
 
   return (
-    // Vai até as bordas da área logada: o palco encosta na direita e no fim da tela
-    <div className="-mx-4 -my-6 flex flex-col sm:-mx-8 sm:-my-8 lg:-mx-10 lg:min-h-[calc(100dvh-4rem-1px)] lg:flex-row xl:-mx-14">
+    // Vai até as bordas da área logada e, no desktop, ocupa exatamente a altura da tela abaixo do cabeçalho
+    <div className={cn("-my-6 flex flex-col sm:-my-8 lg:h-[calc(100dvh-4rem-1px)] lg:flex-row", PAGE_BLEED)}>
       <nav
         aria-label="Apps"
         // O emblema do item fica na mesma linha do logo (gutter da página menos o recuo do item)
-        className="flex flex-col py-6 pl-1 sm:pl-5 lg:w-[23rem] lg:shrink-0 lg:pl-7 xl:w-[25rem] xl:pl-11"
+        className="flex min-h-0 flex-col pt-5 pl-1 sm:pl-3 lg:w-[23rem] lg:shrink-0 xl:w-[25rem]"
       >
-        <label className="mr-4 mb-4 ml-3 flex h-12 items-center gap-3 border-b-2 border-hub-field text-muted-foreground transition-colors focus-within:border-link sm:mr-6">
-          <Search aria-hidden="true" className="size-[1.125rem] shrink-0" />
+        <div className="relative mr-4 mb-3 ml-3 sm:mr-6">
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3.5 size-[1.125rem] -translate-y-1/2 text-muted-foreground"
+          />
           <input
-            type="text"
+            ref={searchRef}
+            type="search"
             aria-label="Find an app"
+            aria-keyshortcuts="/"
             placeholder="Find by name or port"
             value={query}
             maxLength={100}
+            autoComplete="off"
+            spellCheck={false}
             onChange={(event) => onQueryChange(event.target.value)}
             onKeyDown={onKeyDown}
-            className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
+            className={cn(
+              "h-12 w-full rounded-xl border bg-card pr-12 pl-11 text-base text-foreground shadow-xs transition-[border-color,box-shadow] outline-none",
+              "placeholder:text-muted-foreground hover:border-hub-field focus-visible:border-link focus-visible:ring-3 focus-visible:ring-link/20",
+              "[&::-webkit-search-cancel-button]:appearance-none",
+            )}
           />
-        </label>
+          <div className="absolute inset-y-0 right-2 flex items-center">
+            {query ? (
+              <button
+                type="button"
+                aria-label="Clear search"
+                onClick={() => {
+                  onQueryChange("");
+                  searchRef.current?.focus();
+                }}
+                className="flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-link/20 focus-visible:outline-none"
+              >
+                <X aria-hidden="true" className="size-4" />
+              </button>
+            ) : (
+              <kbd className="pointer-events-none hidden rounded-md border bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground lg:block">
+                /
+              </kbd>
+            )}
+          </div>
+        </div>
 
-        <ul ref={listRef} className="flex flex-col">
+        {/* No desktop só a lista rola: a busca continua à vista */}
+        <ul ref={listRef} className="flex flex-col pb-6 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:[scrollbar-width:thin]">
           {found.map((app) => {
             const active = app.id === current.id;
             return (
@@ -158,7 +209,7 @@ function AppStage({ app, onOpen }: { app: App; onOpen: () => void }) {
     <section
       aria-live="polite"
       aria-label={app.name}
-      className="relative flex min-h-[35rem] min-w-0 flex-1 flex-col justify-between gap-10 overflow-hidden bg-hub-stage p-[clamp(1.75rem,4vw,3.5rem)] text-hub-on lg:sticky lg:top-0 lg:h-[calc(100dvh-4rem-1px)] lg:self-start"
+      className="relative flex min-h-[35rem] min-w-0 flex-1 flex-col justify-between gap-10 overflow-hidden bg-hub-stage p-[clamp(1.75rem,4vw,3.5rem)] text-hub-on lg:h-full"
     >
       <TilePattern />
 
@@ -177,10 +228,10 @@ function AppStage({ app, onOpen }: { app: App; onOpen: () => void }) {
 
       <div className="relative flex flex-wrap items-end justify-between gap-x-10 gap-y-7 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300">
         <div className="min-w-0">
-          <h1 className="mb-4 -ml-[0.05em] text-[clamp(3.25rem,8.4vw,8rem)] leading-none font-semibold tracking-[-0.05em] break-words">
+          <h1 className="mb-4 -ml-[0.05em] text-[clamp(2.75rem,6vw,5.5rem)] leading-none font-semibold tracking-[-0.05em] break-words">
             {app.name}
           </h1>
-          {app.description && <p className="max-w-[34ch] text-[1.3125rem] leading-snug text-hub-on-soft">{app.description}</p>}
+          {app.description && <p className="max-w-[36ch] text-lg leading-snug text-hub-on-soft sm:text-xl">{app.description}</p>}
         </div>
 
         <div className="flex flex-col gap-3">

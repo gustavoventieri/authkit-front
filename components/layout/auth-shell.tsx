@@ -52,7 +52,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
 
       <header
         className={cn(
-          "relative flex items-center justify-between px-4 pt-6 sm:px-8 lg:items-start lg:self-start lg:px-10 lg:pt-8 xl:px-14",
+          "relative flex items-center justify-between px-4 pt-6 sm:px-6 lg:items-start lg:self-start lg:pt-8",
           !focused && "lg:col-start-1 lg:row-start-1",
         )}
       >
@@ -63,7 +63,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
       <ThemeToggle className={cn("absolute top-6 right-6 hidden lg:inline-flex", floatingToggle)} />
 
       <AuthBrandPanel
-        className={cn("relative hidden flex-col self-center px-10 xl:px-14", !focused && "lg:col-start-1 lg:row-start-2 lg:flex")}
+        className={cn("relative hidden flex-col self-center px-6", !focused && "lg:col-start-1 lg:row-start-2 lg:flex")}
       />
 
       <main
@@ -77,7 +77,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
 
       <AuthFooter
         className={cn(
-          "relative px-4 pb-6 text-center sm:px-8 lg:px-10 lg:pb-8 lg:text-left xl:px-14",
+          "relative px-4 pb-6 text-center sm:px-6 lg:pb-8 lg:text-left",
           focused ? "hidden" : "lg:col-start-1 lg:row-start-3 lg:self-end",
         )}
       />
