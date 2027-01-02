@@ -94,7 +94,7 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
   }
 
   return (
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start lg:gap-12">
+    <div className="flex flex-col gap-6 lg:grid lg:h-[calc(100dvh-8.5rem)] lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-12">
       <ul
         aria-label="Platforms"
         className={cn(
@@ -102,7 +102,7 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
           // Coluna no desktop: rola na vertical dentro da altura da tela. A rolagem corta o que passa da borda,
           // então o p-1.5 dá espaço ao anel de foco, o scroll-py-1.5 faz a rolagem parar antes da borda (primeiro e
           // último item) e o -mx-1.5 mantém o alinhamento com o logo
-          "lg:-mx-1.5 lg:max-h-[calc(100dvh-15rem)] lg:snap-y lg:scroll-py-1.5 lg:flex-col lg:gap-1.5 lg:overflow-x-visible lg:overflow-y-auto lg:p-1.5",
+          "lg:-mx-1.5 lg:max-h-full lg:snap-y lg:scroll-py-1.5 lg:flex-col lg:gap-1.5 lg:overflow-x-visible lg:overflow-y-auto lg:p-1.5",
         )}
       >
         {links.map((link, index) => {
@@ -165,14 +165,14 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
       <section
         key={current.id}
         aria-live="polite"
-        className="flex max-w-3xl flex-col gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 lg:sticky lg:top-8"
+        className="flex max-w-3xl flex-col gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 lg:self-end lg:pb-4"
       >
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">{current.name}</h1>
-        {url && <p className="text-sm text-muted-foreground lg:text-base">{url.host}</p>}
-        {current.description && <p className="text-lg leading-relaxed text-muted-foreground">{current.description}</p>}
-        <div className="mt-2 flex flex-wrap items-center gap-4">
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-7xl xl:text-8xl">{current.name}</h1>
+        {url && <p className="text-sm text-muted-foreground lg:text-lg">{url.host}</p>}
+        {current.description && <p className="text-lg leading-relaxed text-muted-foreground lg:text-xl">{current.description}</p>}
+        <div className="mt-2 flex flex-wrap items-center gap-4 lg:mt-4">
           {url ? (
-            <a href={url.href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg" })}>
+            <a href={url.href} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg" }), "lg:h-12 lg:px-6 lg:text-base")}>
               Open {current.name}
               <ArrowUpRight aria-hidden="true" />
             </a>
