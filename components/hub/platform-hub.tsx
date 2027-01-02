@@ -167,12 +167,12 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
         aria-live="polite"
         className="flex max-w-3xl flex-col gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-300 lg:self-end lg:pb-4"
       >
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl lg:text-7xl xl:text-8xl">{current.name}</h1>
-        {url && <p className="text-sm text-muted-foreground lg:text-lg">{url.host}</p>}
-        {current.description && <p className="text-lg leading-relaxed text-muted-foreground lg:text-xl">{current.description}</p>}
-        <div className="mt-2 flex flex-wrap items-center gap-4 lg:mt-4">
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl xl:text-6xl">{current.name}</h1>
+        {url && <p className="text-sm text-muted-foreground">{url.host}</p>}
+        {current.description && <p className="leading-relaxed text-muted-foreground">{current.description}</p>}
+        <div className="mt-2 flex flex-wrap items-center gap-4">
           {url ? (
-            <a href={url.href} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg" }), "lg:h-12 lg:px-6 lg:text-base")}>
+            <a href={url.href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg" })}>
               Open {current.name}
               <ArrowUpRight aria-hidden="true" />
             </a>
