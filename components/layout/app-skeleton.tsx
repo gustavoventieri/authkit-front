@@ -12,7 +12,6 @@ export function AppSkeleton() {
           <div className="h-10 w-32" />
           <div className="flex items-center gap-2">
             <Skeleton className="size-10 rounded-lg" />
-            <Skeleton className="hidden h-4 w-24 sm:block" />
             <Skeleton className="h-8 w-22 rounded-lg" />
           </div>
         </div>
