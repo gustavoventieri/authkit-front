@@ -22,16 +22,23 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { data: user, error } = useAuth();
 
+  const mustChangePassword = user?.mustChangePassword === true;
+
   useEffect(() => {
     // Carregamento completo pelo mesmo motivo do logout: não reaproveitar telas guardadas com estado
     if (isApiError(error, 401)) window.location.replace(routes.signIn);
   }, [error]);
 
+  useEffect(() => {
+    // Senha temporária: nada da área logada funciona até trocá-la (a API responde 403)
+    if (mustChangePassword) window.location.replace(routes.setPassword);
+  }, [mustChangePassword]);
+
   if (error && !isApiError(error, 401)) {
     throw error;
   }
 
-  if (!user) {
+  if (!user || mustChangePassword) {
     return <AppSkeleton />;
   }
 

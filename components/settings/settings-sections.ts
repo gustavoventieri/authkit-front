@@ -37,7 +37,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
       {
         href: routes.settingsUsers,
         title: "Users",
-        description: "Find people, change their role and permissions, and reset two-factor authentication.",
+        description: "Create accounts, change roles and permissions, and reset access.",
         icon: Users,
       },
       {

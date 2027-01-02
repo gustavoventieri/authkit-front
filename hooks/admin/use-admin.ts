@@ -49,6 +49,9 @@ function useAdminMutation<TArgs, TResult>(mutationFn: (args: TArgs) => Promise<T
   });
 }
 
+export const useCreateUser = () =>
+  useAdminMutation((input: { name: string; email: string; role: string }) => adminService.createUser(input));
+export const useResetPassword = () => useAdminMutation((userId: string) => adminService.resetPassword(userId));
 export const useAssignRole = () =>
   useAdminMutation(({ userId, role }: { userId: string; role: string }) => adminService.assignRole(userId, role));
 export const useResetMfa = () =>

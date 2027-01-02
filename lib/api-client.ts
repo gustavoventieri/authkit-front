@@ -1,4 +1,4 @@
-import { API_PROXY_PATH } from "@/config/app";
+import { API_PROXY_PATH, routes } from "@/config/app";
 import { ApiError, SessionExpiredError } from "@/lib/api-error";
 import type { ApiErrorBody, ApiResponse } from "@/types";
 
@@ -10,6 +10,7 @@ type RequestOptions = {
 };
 
 const REFRESH_PATH = "/sessions/refresh";
+const PASSWORD_CHANGE_REQUIRED = "Password change required";
 
 let refreshing: Promise<boolean> | null = null;
 
@@ -64,7 +65,14 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     if (response.status === 401) throw new SessionExpiredError();
   }
 
-  if (!response.ok) throw await toApiError(response);
+  if (!response.ok) {
+    const error = await toApiError(response);
+    // A API só libera /me e a troca de senha enquanto a senha é temporária
+    if (error.status === 403 && error.message === PASSWORD_CHANGE_REQUIRED && typeof window !== "undefined") {
+      if (window.location.pathname !== routes.setPassword) window.location.replace(routes.setPassword);
+    }
+    throw error;
+  }
 
   return (await response.json()) as ApiResponse<T>;
 }

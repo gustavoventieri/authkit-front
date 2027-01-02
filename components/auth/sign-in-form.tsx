@@ -20,35 +20,31 @@ const NOT_VERIFIED = "Email not verified yet";
 
 type SignInFormProps = {
   onChallenge: (challenge: MfaChallenge) => void;
-  onEmailNotVerified: (email: string) => void;
 };
 
 function signInErrorMessage(error: unknown): string {
   if (isApiError(error, 400) && error.message === "User not Active") {
     return "This account is disabled. Contact support.";
   }
+  // Conta antiga, do cadastro público, que nunca confirmou o e-mail: só um admin resolve agora
+  if (isApiError(error, 400) && error.message === NOT_VERIFIED) {
+    return "This account was never activated. Ask your administrator to set it up again.";
+  }
   // Mesma mensagem para e-mail inexistente e senha errada: não revela quem tem conta
   if (isApiError(error, 404) || isApiError(error, 400)) return INVALID_CREDENTIALS;
   return getErrorMessage(error);
 }
 
-export function SignInForm({ onChallenge, onEmailNotVerified }: SignInFormProps) {
+export function SignInForm({ onChallenge }: SignInFormProps) {
   const signIn = useSignIn();
   const form = useForm<SignInValues>({ resolver: zodResolver(signInSchema), defaultValues: { email: "", password: "" } });
   const { errors } = form.formState;
 
   function onSubmit(values: SignInValues) {
-    signIn.mutate(values, {
-      onSuccess: onChallenge,
-      onError: (error) => {
-        if (isApiError(error, 400) && error.message === NOT_VERIFIED) onEmailNotVerified(values.email);
-      },
-    });
+    signIn.mutate(values, { onSuccess: onChallenge });
   }
 
-  const formError = signIn.error && !(isApiError(signIn.error, 400) && signIn.error.message === NOT_VERIFIED)
-    ? signInErrorMessage(signIn.error)
-    : null;
+  const formError = signIn.error ? signInErrorMessage(signIn.error) : null;
 
   return (
     <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
