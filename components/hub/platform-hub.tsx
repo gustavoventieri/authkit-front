@@ -66,8 +66,9 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
     tiles.current[0]?.focus({ preventScroll: true });
   }, []);
 
-  function select(index: number) {
-    const next = (index + links.length) % links.length;
+  /** wrap: passa do último para o primeiro (e vice-versa). Desligado com a tecla segurada, para não dar voltas sem fim. */
+  function select(index: number, wrap = true) {
+    const next = wrap ? (index + links.length) % links.length : Math.min(Math.max(index, 0), links.length - 1);
     setSelected(next);
     const tile = tiles.current[next];
     tile?.focus({ preventScroll: true });
@@ -85,7 +86,7 @@ function PlatformCarousel({ links }: { links: HubLink[] }) {
     };
     if (event.key in moves) {
       event.preventDefault();
-      select(moves[event.key]);
+      select(moves[event.key], !event.repeat);
     } else if (event.key === "Enter" && url) {
       event.preventDefault();
       openInNewTab(url);
