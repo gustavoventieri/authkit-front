@@ -52,6 +52,33 @@ export function useLastOpened(linkId: number): number | null {
   );
 }
 
+function readRaw(): string {
+  try {
+    return localStorage.getItem(KEY) ?? "{}";
+  } catch {
+    return "{}";
+  }
+}
+
+/**
+ * Todas as aberturas, das mais recentes para as mais antigas: [id do link, quando].
+ * O snapshot é o texto guardado (estável entre renderizações); a lista é montada a partir dele.
+ */
+export function useRecentOpens(): [number, number][] {
+  const raw = useSyncExternalStore(subscribe, readRaw, () => "{}");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    parsed = {};
+  }
+  if (!parsed || typeof parsed !== "object") return [];
+  return Object.entries(parsed as Record<string, unknown>)
+    .filter((entry): entry is [string, number] => typeof entry[1] === "number")
+    .map(([id, at]): [number, number] => [Number(id), at])
+    .toSorted((a, b) => b[1] - a[1]);
+}
+
 const relative = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 const STEPS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["year", 365 * 24 * 3600],

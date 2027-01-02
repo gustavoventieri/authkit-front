@@ -5,12 +5,15 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { PAGE_BLEED } from "@/components/layout/page-gutter";
 import { emblemFor } from "@/lib/app-emblems";
 import { initials, openInNewTab, safeUrl } from "@/lib/links";
-import { markOpened, timeAgo, useLastOpened } from "@/lib/recent-opens";
+import { markOpened, timeAgo, useLastOpened, useRecentOpens } from "@/lib/recent-opens";
 import { cn } from "@/lib/utils";
 import type { HubLink } from "@/types";
 
 /** Atraso do hover: passar o mouse por cima da lista não troca o painel a cada item atravessado. */
 const HOVER_DELAY_MS = 70;
+
+/** Quantos apps aparecem em "Recently opened", no pé da lista. */
+const RECENT_LIMIT = 3;
 
 type App = HubLink & { href: URL | null };
 
@@ -39,9 +42,26 @@ export function AppIndex({ links }: { links: HubLink[] }) {
   const needle = query.trim().toLowerCase();
   const found = apps.filter((app) => !needle || matches(app, needle));
   const current = apps.find((app) => app.id === selectedId) ?? apps[0];
+  const opens = useRecentOpens();
+  const recent = opens
+    .map(([id, at]) => ({ app: apps.find((app) => app.id === id), at }))
+    .filter((entry): entry is { app: App; at: number } => entry.app !== undefined)
+    .slice(0, RECENT_LIMIT);
 
   function clearHover() {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
+  }
+
+  /** Passar o mouse (com atraso) ou focar mostra o app no palco. */
+  function previewOn(app: App) {
+    return {
+      onFocus: () => setSelectedId(app.id),
+      onMouseEnter: () => {
+        clearHover();
+        hoverTimer.current = setTimeout(() => setSelectedId(app.id), HOVER_DELAY_MS);
+      },
+      onMouseLeave: clearHover,
+    };
   }
 
   function open(app: App) {
@@ -186,12 +206,7 @@ export function AppIndex({ links }: { links: HubLink[] }) {
                   aria-current={active}
                   data-app-id={app.id}
                   onClick={() => open(app)}
-                  onFocus={() => setSelectedId(app.id)}
-                  onMouseEnter={() => {
-                    clearHover();
-                    hoverTimer.current = setTimeout(() => setSelectedId(app.id), HOVER_DELAY_MS);
-                  }}
-                  onMouseLeave={clearHover}
+                  {...previewOn(app)}
                   className={cn(
                     "flex h-12 w-full items-center gap-3.5 rounded-lg px-3 text-left transition-colors",
                     // Sem contorno de foco: focar um item já o seleciona, então o fundo vermelho mostra onde o foco está
@@ -217,6 +232,30 @@ export function AppIndex({ links }: { links: HubLink[] }) {
             No app matches “{query.trim()}”. Try its name or its tag.
           </p>
         )}
+
+        {recent.length > 0 && (
+          <section aria-labelledby="recently-opened" className="shrink-0 border-t pt-3 pb-5">
+            <h2 id="recently-opened" className="mb-1 px-3 text-xs font-semibold tracking-wider text-foreground/60 uppercase">
+              Recently opened
+            </h2>
+            <ul className="flex flex-col">
+              {recent.map(({ app, at }) => (
+                <li key={app.id}>
+                  <button
+                    type="button"
+                    onClick={() => open(app)}
+                    {...previewOn(app)}
+                    className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60"
+                  >
+                    <AppMark app={app} className="size-5 shrink-0 text-link" />
+                    <span className="min-w-0 flex-1 truncate">{app.name}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(at)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </nav>
 
       <AppStage key={current.id} app={current} onOpen={() => open(current)} />
@@ -237,8 +276,13 @@ function AppStage({ app, onOpen }: { app: App; onOpen: () => void }) {
       className="relative hidden min-w-0 flex-1 flex-col justify-between gap-10 overflow-hidden bg-hub-stage p-10 text-hub-on lg:flex lg:h-full xl:p-14"
     >
       <TilePattern variant={app.id} />
+      {/* Brilho suave atrás do emblema */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-40 -right-40 size-[44rem] rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--hub-mark)_16%,transparent),transparent)]"
+      />
 
-      <div className="relative flex justify-end motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300">
+      <div className="relative flex justify-end motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-90 motion-safe:spin-in-6 motion-safe:duration-500">
         {emblem ? (
           <svg aria-hidden="true" viewBox="0 0 96 96" className="h-auto w-[min(25rem,64%)] fill-hub-mark">
             <path d={emblem.a} fillRule="evenodd" />
@@ -332,13 +376,19 @@ function TilePattern({ variant }: { variant: number }) {
   const index = ((variant % TILES.length) + TILES.length) % TILES.length;
   const id = `hub-stage-tiles-${index}`;
   return (
-    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 size-full text-hub-tile motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-500">
-      <defs>
-        <pattern id={id} width="256" height="256" patternUnits="userSpaceOnUse">
-          <path fill="currentColor" fillRule="evenodd" d={TILES[index]} />
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill={`url(#${id})`} />
-    </svg>
+    // Entra com um leve zoom a cada troca de app; as figuras deslizam devagar (sem movimento se o sistema pedir)
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-110 motion-safe:duration-700"
+    >
+      <svg className="absolute -top-64 -left-64 h-[calc(100%+16rem)] w-[calc(100%+16rem)] text-hub-tile motion-safe:animate-hub-drift">
+        <defs>
+          <pattern id={id} width="256" height="256" patternUnits="userSpaceOnUse">
+            <path fill="currentColor" fillRule="evenodd" d={TILES[index]} />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill={`url(#${id})`} />
+      </svg>
+    </div>
   );
 }

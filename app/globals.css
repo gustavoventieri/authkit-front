@@ -35,6 +35,8 @@
   --color-hub-cta: var(--hub-cta);
   --color-hub-cta-ink: var(--hub-cta-ink);
   --color-hub-field: var(--hub-field);
+  /* Figuras do palco da home: deslizam na diagonal, um ladrilho (256px) por volta, sem emenda */
+  --animate-hub-drift: hub-drift 90s linear infinite;
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-input: var(--input);
@@ -162,6 +164,12 @@
   --hub-cta: #F6EBE1;
   --hub-cta-ink: #7D1A29;
   --hub-field: #4A4042;
+}
+
+@keyframes hub-drift {
+  to {
+    transform: translate3d(256px, 256px, 0);
+  }
 }
 
 @layer base {
