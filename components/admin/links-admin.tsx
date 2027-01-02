@@ -69,9 +69,9 @@ export function LinksAdmin() {
         </>
       }
     >
-      <section className="flex flex-col gap-6">
+      <section className="flex flex-col gap-4 sm:gap-6">
         <SectionHeader title="Links" description="The platforms shown in the hub, and who can see each one.">
-          <Button onClick={() => setEditing("new")}>
+          <Button onClick={() => setEditing("new")} className="hidden sm:inline-flex">
             <Plus aria-hidden="true" />
             New link
           </Button>
@@ -83,6 +83,12 @@ export function LinksAdmin() {
           searchLabel="Search links"
           searchPlaceholder="Search links"
           pager={list.pager}
+          action={
+            <Button onClick={() => setEditing("new")} aria-label="New link">
+              <Plus aria-hidden="true" />
+              New
+            </Button>
+          }
         />
 
         {links.isPending ? (

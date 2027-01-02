@@ -71,9 +71,9 @@ export function NamedItemsAdmin(props: NamedItemsAdminProps) {
 
   return (
     <SectionWithAside aside={aside}>
-      <section className="flex flex-col gap-6">
+      <section className="flex flex-col gap-4 sm:gap-6">
         <SectionHeader title={title} description={description}>
-          <Button onClick={() => setDialog({ item: null })}>
+          <Button onClick={() => setDialog({ item: null })} className="hidden sm:inline-flex">
             <Plus aria-hidden="true" />
             New {noun}
           </Button>
@@ -85,6 +85,12 @@ export function NamedItemsAdmin(props: NamedItemsAdminProps) {
           searchLabel={`Search ${noun}s`}
           searchPlaceholder={`Search ${noun}s`}
           pager={list.pager}
+          action={
+            <Button onClick={() => setDialog({ item: null })} aria-label={`New ${noun}`}>
+              <Plus aria-hidden="true" />
+              New
+            </Button>
+          }
         />
 
         {query.isPending ? (

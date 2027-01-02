@@ -70,7 +70,7 @@ export function UsersAdmin() {
         </>
       }
     >
-    <section className="flex flex-col gap-6">
+    <section className="flex flex-col gap-4 sm:gap-6">
       <SectionHeader
         title="Users"
         description="Find people, change their role and permissions, and reset two-factor authentication."
