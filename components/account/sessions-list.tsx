@@ -10,13 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useRevokeSessions, useSessions } from "@/hooks/account/use-sessions";
 import { getErrorMessage } from "@/lib/api-messages";
+import { describeDevice } from "@/lib/user-agent";
 import type { Session } from "@/types";
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
 
 const formatDate = (value: string) => dateFormat.format(new Date(value));
-
-const isMobile = (device: string) => /android|iphone|ipad|mobile/i.test(device);
 
 export function SessionsList() {
   const sessions = useSessions();
@@ -77,7 +76,8 @@ export function SessionsList() {
 }
 
 function SessionItem({ session, onSignOut }: { session: Session; onSignOut: () => Promise<void> }) {
-  const Icon = isMobile(session.device) ? Smartphone : Monitor;
+  const device = describeDevice(session.device);
+  const Icon = device.mobile ? Smartphone : Monitor;
 
   return (
     <li className="flex flex-wrap items-center gap-4 rounded-xl border bg-card p-4">
@@ -85,9 +85,10 @@ function SessionItem({ session, onSignOut }: { session: Session; onSignOut: () =
         <Icon aria-hidden="true" className="size-5" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate font-medium">{session.device}</span>
-          {session.current && <Badge variant="secondary">This device</Badge>}
+        {/* Nome e etiqueta sempre na mesma linha: o nome encurta com "…" se faltar espaço */}
+        <div className="flex min-w-0 items-center gap-2">
+          <span className="truncate font-medium">{device.label}</span>
+          {session.current && <Badge className="shrink-0 bg-link/15 text-link">This device</Badge>}
         </div>
         <span className="text-sm text-muted-foreground">
           <span className="font-mono text-xs">{session.ip}</span> · Signed in {formatDate(session.createdAt)}
@@ -96,7 +97,7 @@ function SessionItem({ session, onSignOut }: { session: Session; onSignOut: () =
       {!session.current && (
         <ConfirmDestructiveAction
           label="Sign out"
-          title={`Sign out of ${session.device}?`}
+          title={`Sign out of ${device.label}?`}
           description="That device will need to sign in again."
           icon={LogOut}
           size="sm"
