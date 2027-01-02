@@ -14,17 +14,20 @@ export function AppHeader() {
   const logout = useLogout();
 
   return (
-    <header className="border-b bg-card">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
+    // Sem fundo próprio (mesma cor da página) e na largura toda: logo na ponta esquerda, ações na direita,
+    // com as mesmas margens das telas de login para o logo não mudar de lugar entre as páginas
+    <header className="border-b border-border/60">
+      <div className="flex h-16 w-full items-center justify-between gap-4 px-4 sm:px-8 lg:px-10 xl:px-14">
         <Logo />
-        <div className="flex items-center gap-2">
+        {/* Ações da conta; a engrenagem da administração (só ADMIN) entra neste grupo */}
+        <nav aria-label="Account" className="flex items-center gap-2">
           <ThemeToggle />
           <span className="hidden text-sm text-muted-foreground sm:inline">{user.name}</span>
           <Button variant="outline" size="sm" onClick={() => logout.mutate()} disabled={logout.isPending} aria-busy={logout.isPending}>
             {logout.isPending ? <Spinner aria-hidden="true" /> : <LogOut aria-hidden="true" />}
             Sign out
           </Button>
-        </div>
+        </nav>
       </div>
       {/* Continua na tela depois do sucesso, até a página de login carregar */}
       {(logout.isPending || logout.isSuccess) && <SigningOutOverlay />}
