@@ -26,6 +26,15 @@
   --color-ring: var(--ring);
   --color-link: var(--link);
   --color-brand-panel: var(--brand-panel);
+  --color-hub-stage: var(--hub-stage);
+  --color-hub-tile: var(--hub-tile);
+  --color-hub-on: var(--hub-on);
+  --color-hub-on-soft: var(--hub-on-soft);
+  --color-hub-mark: var(--hub-mark);
+  --color-hub-mark-2: var(--hub-mark-2);
+  --color-hub-cta: var(--hub-cta);
+  --color-hub-cta-ink: var(--hub-cta-ink);
+  --color-hub-field: var(--hub-field);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-input: var(--input);
@@ -95,6 +104,16 @@
   --sidebar-border: #EADFCB;
   --sidebar-ring: #8F1D2C;
   --brand-panel: #8F1D2C;
+  /* Home: painel do app selecionado (fundo bordô com ladrilhos) e campo de busca */
+  --hub-stage: #8E2330;
+  --hub-tile: #86202C;
+  --hub-on: #FFFDF8;
+  --hub-on-soft: #FBE9E0;
+  --hub-mark: #FBF5E8;
+  --hub-mark-2: #DC9A95;
+  --hub-cta: #FFFDF8;
+  --hub-cta-ink: #8E2330;
+  --hub-field: #D9C9B4;
 }
 
 .dark {
@@ -134,6 +153,15 @@
   --sidebar-border: #2E2829;
   --sidebar-ring: #F23F3F;
   --brand-panel: #5E1420;
+  --hub-stage: #3B0F18;
+  --hub-tile: #44121D;
+  --hub-on: #FBF5EE;
+  --hub-on-soft: #DFC6C2;
+  --hub-mark: #F6EBE1;
+  --hub-mark-2: #C23A4D;
+  --hub-cta: #F6EBE1;
+  --hub-cta-ink: #7D1A29;
+  --hub-field: #4A4042;
 }
 
 @layer base {
