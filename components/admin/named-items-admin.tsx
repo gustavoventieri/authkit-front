@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -71,9 +72,9 @@ export function NamedItemsAdmin(props: NamedItemsAdminProps) {
 
   return (
     <SectionWithAside aside={aside}>
-      <section className="flex flex-col gap-6">
+      <section className="flex flex-col gap-4 sm:gap-6">
         <SectionHeader title={title} description={description}>
-          <Button onClick={() => setDialog({ item: null })}>
+          <Button onClick={() => setDialog({ item: null })} className="hidden sm:inline-flex">
             <Plus aria-hidden="true" />
             New {noun}
           </Button>
@@ -85,6 +86,12 @@ export function NamedItemsAdmin(props: NamedItemsAdminProps) {
           searchLabel={`Search ${noun}s`}
           searchPlaceholder={`Search ${noun}s`}
           pager={list.pager}
+          action={
+            <Button onClick={() => setDialog({ item: null })} aria-label={`New ${noun}`}>
+              <Plus aria-hidden="true" />
+              New
+            </Button>
+          }
         />
 
         {query.isPending ? (
@@ -202,7 +209,7 @@ function NameForm({
   }
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-4">
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-col gap-4">
       <DialogHeader>
         <DialogTitle>{item ? `Rename ${item.name}` : `New ${noun}`}</DialogTitle>
         <DialogDescription>
@@ -211,6 +218,7 @@ function NameForm({
             : `Once created, you can use it in Users and Links.`}
         </DialogDescription>
       </DialogHeader>
+      <DialogBody>
       <FormAlert message={apiError} />
       <Field data-invalid={!!error}>
         <FieldLabel htmlFor="item-name">Name</FieldLabel>
@@ -226,6 +234,7 @@ function NameForm({
         <FieldDescription>{nameHint}</FieldDescription>
         <FieldError errors={[error]} />
       </Field>
+      </DialogBody>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onDone} disabled={mutation.isPending}>
           Cancel

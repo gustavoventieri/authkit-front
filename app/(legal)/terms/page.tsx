@@ -24,7 +24,7 @@ const sections: LegalSection[] = [
       <ul>
         <li>You must give your real name and an email address you control. The email must be verified before first use.</li>
         <li>
-          Your password must follow the password policy shown on the sign-up form. Do not reuse a password from another
+          Your password must follow the password policy shown when you choose it. Do not reuse a password from another
           service.
         </li>
         <li>

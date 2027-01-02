@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -22,7 +22,7 @@ export function SearchInput({
   placeholder: string;
 }) {
   return (
-    <div className="relative w-full sm:max-w-xs">
+    <div className="relative w-full min-w-0 sm:w-80">
       <Search
         aria-hidden="true"
         className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -59,7 +59,8 @@ export function Pager({ page, pageSize, total, onPageChange, onPageSizeChange, l
 
   return (
     <nav aria-label="Pages" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm whitespace-nowrap text-muted-foreground">
-      <div className="flex items-center gap-2">
+      {/* No celular fica só o intervalo e as setas */}
+      <div className="hidden items-center gap-2 sm:flex">
         <span id="rows-per-page">Rows per page</span>
         <Select value={String(pageSize)} onValueChange={(value) => value && onPageSizeChange(Number(value))}>
           <SelectTrigger aria-labelledby="rows-per-page" size="sm" className="w-16 tabular-nums">
@@ -79,12 +80,13 @@ export function Pager({ page, pageSize, total, onPageChange, onPageSizeChange, l
         <span aria-live="polite" className="tabular-nums">
           {from}–{to} of {total}
         </span>
-        <Button variant="outline" size="icon-sm" aria-label="Previous page" disabled={page === 0} onClick={() => onPageChange(page - 1)}>
+        <Button variant="outline" size="icon-sm" className="bg-card dark:bg-card" aria-label="Previous page" disabled={page === 0} onClick={() => onPageChange(page - 1)}>
           <ChevronLeft aria-hidden="true" />
         </Button>
         <Button
           variant="outline"
           size="icon-sm"
+          className="bg-card dark:bg-card"
           aria-label="Next page"
           disabled={page + 1 >= pages}
           onClick={() => onPageChange(page + 1)}
@@ -103,16 +105,22 @@ export function ListToolbar({
   searchLabel,
   searchPlaceholder,
   pager,
+  action,
 }: {
   search: string;
   onSearchChange: (value: string) => void;
   searchLabel: string;
   searchPlaceholder: string;
   pager: PagerProps;
+  /** Botão de criar: no celular fica ao lado da busca (no desktop ele está no cabeçalho). */
+  action?: ReactNode;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <SearchInput value={search} onChange={onSearchChange} label={searchLabel} placeholder={searchPlaceholder} />
+      <div className="flex w-full items-center gap-2 sm:w-auto">
+        <SearchInput value={search} onChange={onSearchChange} label={searchLabel} placeholder={searchPlaceholder} />
+        {action && <div className="shrink-0 sm:hidden">{action}</div>}
+      </div>
       <Pager {...pager} />
     </div>
   );

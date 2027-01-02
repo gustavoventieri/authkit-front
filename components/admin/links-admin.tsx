@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -45,7 +46,7 @@ export function LinksAdmin() {
   const remove = useDeleteLink();
   const [editing, setEditing] = useState<Editing>(null);
   const list = useClientList(links.data, (link) =>
-    [link.name, link.url, link.description ?? "", ...link.roles, ...link.permissions].join(" "),
+    [link.name, link.url, link.tag ?? "", link.description ?? "", ...link.roles, ...link.permissions].join(" "),
   );
 
   async function onDelete(link: AdminLink) {
@@ -69,9 +70,9 @@ export function LinksAdmin() {
         </>
       }
     >
-      <section className="flex flex-col gap-6">
+      <section className="flex flex-col gap-4 sm:gap-6">
         <SectionHeader title="Links" description="The platforms shown in the hub, and who can see each one.">
-          <Button onClick={() => setEditing("new")}>
+          <Button onClick={() => setEditing("new")} className="hidden sm:inline-flex">
             <Plus aria-hidden="true" />
             New link
           </Button>
@@ -83,6 +84,12 @@ export function LinksAdmin() {
           searchLabel="Search links"
           searchPlaceholder="Search links"
           pager={list.pager}
+          action={
+            <Button onClick={() => setEditing("new")} aria-label="New link">
+              <Plus aria-hidden="true" />
+              New
+            </Button>
+          }
         />
 
         {links.isPending ? (
@@ -116,6 +123,11 @@ function LinkRow({ link, onEdit, onDelete }: { link: AdminLink; onEdit: () => vo
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate font-medium">{link.name}</span>
+          {link.tag && (
+            <Badge variant="secondary" className="shrink-0">
+              {link.tag}
+            </Badge>
+          )}
           {!link.active && (
             <Badge variant="outline" className="shrink-0">
               Off
@@ -209,7 +221,7 @@ function LinkDialog({ editing, onClose }: { editing: Editing; onClose: () => voi
 
   return (
     <Dialog open={editing !== null} onOpenChange={(open) => !open && !save.isPending && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         {editing !== null && (
           // key: criar e cada link editado começam do zero
           <LinkForm key={editing === "new" ? "new" : editing.id} link={editing === "new" ? null : editing} onDone={onClose} />
@@ -229,6 +241,7 @@ function LinkForm({ link, onDone }: { link: AdminLink | null; onDone: () => void
       name: link?.name ?? "",
       url: link?.url ?? "",
       description: link?.description ?? "",
+      tag: link?.tag ?? "",
       active: link?.active ?? true,
       roles: link?.roles ?? [],
       permissions: link?.permissions ?? [],
@@ -239,7 +252,7 @@ function LinkForm({ link, onDone }: { link: AdminLink | null; onDone: () => void
 
   function onSubmit(values: LinkFormValues) {
     save.mutate(
-      { id: link?.id, link: { ...values, description: values.description || null } },
+      { id: link?.id, link: { ...values, description: values.description || null, tag: values.tag || null } },
       {
         onSuccess: () => {
           toast.success(link ? `${values.name} saved.` : `${values.name} added to the hub.`);
@@ -254,13 +267,14 @@ function LinkForm({ link, onDone }: { link: AdminLink | null; onDone: () => void
   const permissionOptions = permissions.data?.map((permission) => permission.name) ?? [];
 
   return (
-    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col gap-5">
+    <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-col gap-4">
       <DialogHeader>
         <DialogTitle>{link ? `Edit ${link.name}` : "New link"}</DialogTitle>
         <DialogDescription>
           {link ? "Changes show up in the hub right away." : "Add a platform to the hub and choose who can see it."}
         </DialogDescription>
       </DialogHeader>
+      <DialogBody className="gap-5">
 
       <FormAlert message={apiError} />
 
@@ -297,6 +311,21 @@ function LinkForm({ link, onDone }: { link: AdminLink | null; onDone: () => void
           {...form.register("description")}
         />
         <FieldError errors={[errors.description]} />
+      </Field>
+
+      <Field data-invalid={!!errors.tag}>
+        <FieldLabel htmlFor="link-tag">Tag</FieldLabel>
+        <Input
+          id="link-tag"
+          autoComplete="off"
+          maxLength={24}
+          placeholder="Finance"
+          aria-invalid={!!errors.tag}
+          aria-describedby="link-tag-hint"
+          {...form.register("tag")}
+        />
+        <FieldDescription id="link-tag-hint">One word that helps people remember what it is. Shown in the hub list.</FieldDescription>
+        <FieldError errors={[errors.tag]} />
       </Field>
 
       <Controller
@@ -346,7 +375,7 @@ function LinkForm({ link, onDone }: { link: AdminLink | null; onDone: () => void
           />
         )}
       />
-
+      </DialogBody>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onDone} disabled={save.isPending}>
           Cancel

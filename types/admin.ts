@@ -18,7 +18,15 @@ export type AdminUser = {
   verified: boolean;
   active: boolean;
   mfaStatus: MfaStatus;
+  /** Ainda com a senha temporária (criada ou redefinida por um admin). */
+  mustChangePassword: boolean;
   createdAt: string;
+};
+
+/** Conta criada pelo admin: a senha temporária só vem nesta resposta. */
+export type CreatedUser = {
+  user: AdminUser;
+  temporaryPassword: string;
 };
 
 export type AdminRole = {
@@ -39,6 +47,7 @@ export type AdminLink = {
   name: string;
   url: string;
   description: string | null;
+  tag: string | null;
   active: boolean;
   roles: string[];
   permissions: string[];
@@ -48,6 +57,7 @@ export type AdminLink = {
 
 export type LinkInput = Pick<AdminLink, "name" | "url" | "active" | "roles" | "permissions"> & {
   description: string | null;
+  tag: string | null;
 };
 
 export type MfaResetResult = {

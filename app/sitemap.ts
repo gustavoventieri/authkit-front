@@ -6,7 +6,6 @@ import { env } from "@/config/env";
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages = [
     { path: routes.signIn, priority: 1 },
-    { path: routes.signUp, priority: 0.8 },
     { path: routes.terms, priority: 0.3 },
     { path: routes.privacy, priority: 0.3 },
   ];

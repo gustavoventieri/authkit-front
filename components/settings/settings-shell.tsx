@@ -62,7 +62,7 @@ export function SettingsShell({ children }: { children: ReactNode }) {
           <div className="flex flex-col gap-6">
             {groups.map((group) => (
               <div key={group.title} className="flex flex-col gap-1.5">
-                <h2 className="px-3 text-xs font-medium tracking-wide text-muted-foreground uppercase">{group.title}</h2>
+                <h2 className="px-3 text-xs font-semibold tracking-wider text-foreground/60 uppercase">{group.title}</h2>
                 <ul className="flex flex-col gap-1">
                   {group.sections.map(({ href, title, icon: Icon }) => {
                     const active = isUnder(pathname, href);
@@ -121,7 +121,7 @@ function MobileSectionPicker({ groups, pathname }: { groups: typeof settingsGrou
         {groups.map((group, index) => (
           <DropdownMenuGroup key={group.title}>
             {index > 0 && <DropdownMenuSeparator />}
-            <DropdownMenuLabel className="px-2 pt-2 text-xs tracking-wide uppercase">{group.title}</DropdownMenuLabel>
+            <DropdownMenuLabel className="px-2 pt-2 text-xs font-semibold tracking-wider text-foreground/60 uppercase">{group.title}</DropdownMenuLabel>
             {group.sections.map(({ href, title, icon: Icon }) => {
               const active = href === current.href;
               return (

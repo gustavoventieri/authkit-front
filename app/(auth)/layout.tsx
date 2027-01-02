@@ -3,7 +3,6 @@ import { FLOW_STORAGE_KEYS, routes } from "@/config/app";
 
 const flowKeyByRoute = {
   [routes.signIn]: FLOW_STORAGE_KEYS.signIn,
-  [routes.signUp]: FLOW_STORAGE_KEYS.signUp,
   [routes.forgotPassword]: FLOW_STORAGE_KEYS.forgotPassword,
 };
 
