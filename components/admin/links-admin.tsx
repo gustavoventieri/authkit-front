@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { AccessExplainer } from "@/components/admin/access-explainer";
+import { TagPicker } from "@/components/admin/tag-picker";
 import { ListToolbar, useClientList } from "@/components/admin/list-controls";
 import { EmptyList, ListSkeleton, LoadError } from "@/components/admin/named-items-admin";
 import { AsideCard, SectionWithAside } from "@/components/settings/section-aside";
@@ -15,7 +16,6 @@ import { FormAlert } from "@/components/shared/form-alert";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -24,7 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldDescription, FieldError, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
@@ -285,8 +285,9 @@ function LinkForm({ link, onDone }: { link: AdminLink | null; onDone: () => void
         control={form.control}
         name="roles"
         render={({ field }) => (
-          <OptionGroup
-            legend="Roles"
+          <TagPicker
+            label="Roles"
+            placeholder="Add a role"
             description="Everyone with one of these roles sees the link."
             emptyText="No roles to choose yet. Create them in Roles."
             loading={roles.isPending}
@@ -301,8 +302,9 @@ function LinkForm({ link, onDone }: { link: AdminLink | null; onDone: () => void
         control={form.control}
         name="permissions"
         render={({ field }) => (
-          <OptionGroup
-            legend="Permissions"
+          <TagPicker
+            label="Permissions"
+            placeholder="Add a permission"
             description="Everyone with one of these permissions sees it too."
             emptyText="No permissions yet. Create them in Permissions."
             loading={permissions.isPending}
@@ -322,56 +324,5 @@ function LinkForm({ link, onDone }: { link: AdminLink | null; onDone: () => void
         </SubmitButton>
       </DialogFooter>
     </form>
-  );
-}
-
-function OptionGroup({
-  legend,
-  description,
-  emptyText,
-  loading,
-  options,
-  value,
-  onChange,
-}: {
-  legend: string;
-  description: string;
-  emptyText: string;
-  loading: boolean;
-  options: string[];
-  value: string[];
-  onChange: (value: string[]) => void;
-}) {
-  // Um valor salvo que não existe mais na lista continua visível para poder ser desmarcado
-  const all = [...new Set([...options, ...value])];
-
-  function toggle(option: string, checked: boolean) {
-    onChange(checked ? [...value, option] : value.filter((item) => item !== option));
-  }
-
-  return (
-    <FieldSet className="gap-2">
-      <FieldLegend variant="label">{legend}</FieldLegend>
-      <FieldDescription>{description}</FieldDescription>
-      {loading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
-      ) : all.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{emptyText}</p>
-      ) : (
-        <div className="grid gap-2 sm:grid-cols-2">
-          {all.map((option) => {
-            const id = `${legend}-${option}`;
-            return (
-              <Field key={option} orientation="horizontal" className="rounded-lg border px-3 py-2">
-                <Checkbox id={id} checked={value.includes(option)} onCheckedChange={(checked) => toggle(option, checked === true)} />
-                <FieldLabel htmlFor={id} className="font-mono text-sm font-normal">
-                  {option}
-                </FieldLabel>
-              </Field>
-            );
-          })}
-        </div>
-      )}
-    </FieldSet>
   );
 }
