@@ -194,7 +194,8 @@ export function AppIndex({ links }: { links: HubLink[] }) {
                   onMouseLeave={clearHover}
                   className={cn(
                     "flex h-12 w-full items-center gap-3.5 rounded-lg px-3 text-left transition-colors",
-                    "focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-foreground",
+                    // Sem contorno de foco: focar um item já o seleciona, então o fundo vermelho mostra onde o foco está
+                    "outline-none",
                     active ? "bg-hub-tile font-medium text-hub-on" : "text-foreground hover:bg-muted/60",
                   )}
                 >
